@@ -4,7 +4,7 @@ export const TUNING = {
   maxDt: 1 / 30,
   maxDpr: 2,
 
-  laneWidth: 2.4,
+  laneWidth: 2.0,
   laneCount: 3,
   laneChangeDuration: 0.15,
 
@@ -20,7 +20,8 @@ export const TUNING = {
   speedStepFactor: 1.05,
   maxSpeedMultiplier: 2.2,
 
-  camera: { height: 3.2, playerZ: 5, focalFactor: 0.9, horizonRatio: 0.36, nearZ: 0.5, drawDistance: 150 },
+  // focal/playerZ ≈ 0.15 × ekran genişliği: 3 şerit dar telefon ekranına sığar, karakter yeterince büyük kalır.
+  camera: { height: 5, playerZ: 5, focalFactor: 0.75, horizonRatio: 0.34, nearZ: 0.5, drawDistance: 150 },
 
   collect: { radiusX: 0.9, radiusZ: 1.0, radiusY: 0.9, playerMidHeight: 0.7, itemHeight: 0.6, poolSize: 80 },
 
@@ -33,7 +34,10 @@ export const TUNING = {
     arc: { count: 7, peakRatio: 0.9, weight: 1 },
   },
 
-  world: { lampSpacing: 18, sidewalkWidth: 2.2, stripeLength: 3, stripeGap: 4 },
+  world: { lampSpacing: 18, lampHeight: 4.5, sidewalkWidth: 2.2, stripeLength: 3, stripeGap: 4, stripeWidth: 0.12 },
+
+  // Debug hitbox çizimi için oyuncu gövde boyu (m).
+  playerHeight: 1.6, slideHeight: 0.8,
 
   snow: { count: 60, minSpeed: 30, maxSpeed: 80, drift: 15 },
 
@@ -54,6 +58,9 @@ export const TUNING = {
     lamp: '#ffcf7a',
     lampGlow: 'rgba(255,190,100,0.25)',
     silhouette: '#2a2850',
+    window: '#ffc56b',
+    ground: '#7f8db0',
+    groundNear: '#cdd7ea',
     susam: '#f2b34c',
   },
 };

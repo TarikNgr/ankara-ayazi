@@ -13,7 +13,7 @@ test('sağa kaydırınca 0,15 sn sonra sağ şeritte', () => {
   queueAction(p, 'right', TUNING);
   advance(p, 0.16);
   assert.equal(p.lane, 1);
-  assert.ok(Math.abs(p.x - 2.4) < 1e-9);
+  assert.ok(Math.abs(p.x - TUNING.laneWidth) < 1e-9);
 });
 
 test('en sağ şeritte sağa kaydırma yok sayılır, tamponlanmaz', () => {
