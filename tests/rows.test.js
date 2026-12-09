@@ -128,3 +128,23 @@ test('her engel tipi üretilebiliyor', () => {
 test('aynı tohum aynı sıra dizisini üretir', () => {
   assert.deepEqual(generate(42, 14), generate(42, 14));
 });
+
+test('ayaz yavaşlatması süresince her sıra aralığı yavaş şerit geçişine göre hesaplanır', () => {
+  const speed = TUNING.baseSpeed * TUNING.maxSpeedMultiplier;
+  const slowGap = speed * (O.reactionTime + 2 * TUNING.laneChangeDuration * O.frostSlowFactor);
+  let checked = 0;
+  for (let seed = 1; seed <= SEEDS; seed++) {
+    const rows = generate(seed, speed);
+    let slowEnd = -Infinity;
+    for (let k = 0; k < rows.length - 1; k++) {
+      const row = rows[k];
+      if (row.entries.some((e) => e.typeId === 'frost')) slowEnd = Math.max(slowEnd, row.dist + speed * O.frostSlowDuration);
+      if (row.dist < slowEnd) {
+        const gap = rows[k + 1].dist - (row.dist + row.span);
+        assert.ok(gap >= slowGap - 1e-9, `seed ${seed} k ${k} gap ${gap}`);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 0);
+});

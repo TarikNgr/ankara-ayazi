@@ -46,3 +46,21 @@ test('ayaz alanına girince şerit geçişi yavaşlar', () => {
   }
   assert.fail('hiçbir tohumda ayaz alanına girilmedi');
 });
+
+test('ayaz yavaşlatması alana girişte bir kez başlar, içindeyken uzamaz', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const game = createGame(seed, 'simit', TUNING);
+    let entered = -1;
+    while (!game.crashed && game.distance < 1500) {
+      botStep(game, TUNING);
+      updateGame(game, DT, TUNING);
+      if (entered < 0 && game.slowUntil > 0) entered = game.time;
+      if (entered >= 0) {
+        // Girişten sonraki ilk 1 sn içinde slowUntil sabit kalmalı (alan 15 m, < 1 sn).
+        if (game.time - entered < 1) assert.ok(game.slowUntil <= entered + TUNING.obstacles.frostSlowDuration + 1e-9);
+        else return;
+      }
+    }
+  }
+  assert.fail('ayaz alanına girilmedi');
+});

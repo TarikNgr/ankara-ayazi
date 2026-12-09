@@ -24,6 +24,7 @@ export function createGame(seed, characterId, tuning) {
     crashed: false,
     slowUntil: 0,
     surfaceY: 0,
+    inFrost: false,
   };
   game.pools = { collectibles: game.collectibles, obstacles: game.obstacles };
   updateSpawner(game.spawner, 0, game.speed, game.pools, game.rng, tuning);
@@ -51,8 +52,11 @@ export function updateGame(game, dt, tuning) {
     return;
   }
   if (hit === 'scrape') revertLane(game.player);
-  // Ayaz alanına her girişte süre yenilenir (çay kalkanı muafiyeti Aşama 3'te).
-  if (frostAt(game.obstacles, game.distance) && game.slowUntil <= game.time) game.slowUntil = game.time + O.frostSlowDuration;
+  // Yavaşlatma alana girişte bir kez başlar; spawner aralıkları bu varsayımla hesaplar
+  // (çay kalkanı muafiyeti Aşama 3'te).
+  const inFrost = frostAt(game.obstacles, game.distance);
+  if (inFrost && !game.inFrost) game.slowUntil = game.time + O.frostSlowDuration;
+  game.inFrost = inFrost;
 
   updateSpawner(game.spawner, game.distance, game.speed, game.pools, game.rng, tuning);
   game.collected += collectAndCull(game.collectibles, game.player, game.distance, tuning);

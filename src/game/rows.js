@@ -20,7 +20,7 @@ export function createRowState(tuning) {
     occupiedUntil: new Array(n).fill(0), // bu mesafeye kadar şeride yeni engel konmaz
     blockingUntil: new Array(n).fill(0), // bu mesafeye kadar şerit geçilemez sayılır
     lowClearFrom: new Array(n).fill(0), // platform inişi sonrası alçak/yüksek engel yasağı
-    prevFrost: false,
+    frostSlowEnd: -Infinity, // ayaz yavaşlatmasının bittiği mesafe: o zamana kadar aralıklar geniş
     // Seçim için tekrar kullanılan geçici diziler: planlama sırasında allocation olmasın.
     lanes: new Array(n).fill(0),
     picks: new Array(n).fill(null),
@@ -68,11 +68,13 @@ function pickType(rng, allowLowHigh) {
   return TYPE_IDS[TYPE_IDS.length - 1];
 }
 
-function planFrost(state, out, R) {
+// Oyuncu alana girince frostSlowDuration boyunca yavaşlar; bu süre mesafeye çevrilip
+// sonraki tüm sıraların aralığına yansıtılır (arka arkaya iki ayaz da kapsanır).
+function planFrost(state, out, R, speed, tuning) {
   const t = OBSTACLE_TYPES[FROST_ID];
   pushEntry(out, FROST_ID, 0, R, t.length, 0, false);
   out.span = t.length;
-  state.prevFrost = true;
+  state.frostSlowEnd = Math.max(state.frostSlowEnd, R + speed * tuning.obstacles.frostSlowDuration);
 }
 
 // Şerit seç, tip seç; hiç geçilebilir şerit kalmazsa engelleyicileri geri al.
@@ -154,16 +156,14 @@ export function planNextRow(state, speed, rng, tuning, out) {
   out.count = 0;
   out.hasOncoming = false;
   out.oncomingSpeed = 0;
-  const frostScale = state.prevFrost ? O.frostSlowFactor : 1;
-  state.prevFrost = false;
-
   if (FROST_ID && rng.next() * TOTAL_WEIGHT < OBSTACLE_TYPES[FROST_ID].weight) {
-    planFrost(state, out, R);
+    planFrost(state, out, R, speed, tuning);
   } else {
     choose(state, R, speed, rng, tuning);
     commit(state, out, R, speed, tuning);
   }
 
+  const frostScale = R < state.frostSlowEnd ? O.frostSlowFactor : 1;
   const gapSpeed = speed + out.oncomingSpeed;
   state.nextDist = R + out.span + gapSpeed * (O.reactionTime + 2 * tuning.laneChangeDuration * frostScale);
 }

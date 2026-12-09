@@ -145,3 +145,13 @@ test('revertLane oyuncuyu eski şeridine geri götürür', () => {
   assert.ok(Math.abs(p.x) < 1e-9);
   assert.equal(p.laneT, 1);
 });
+
+test('revertLane anında konum sıçramaz', () => {
+  const p = createPlayer();
+  queueAction(p, 'right', TUNING);
+  advance(p, 0.03);
+  const before = p.x;
+  revertLane(p);
+  updatePlayer(p, 0, TUNING, 0, 1);
+  assert.ok(Math.abs(p.x - before) < 1e-6, `${before} → ${p.x}`);
+});

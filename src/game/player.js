@@ -69,12 +69,13 @@ function land(p, surfaceY) {
   p.stateT = 0;
 }
 
-// Yandan sürtünmede oyuncu eski şeridine geri döner; geçiş kaldığı yerden geri oynatılır.
+// Yandan sürtünmede oyuncu eski şeridine geri döner. Yumuşatma eğrisi simetrik olmadığından
+// yeni laneT, ekrandaki konum aynı kalacak şekilde hesaplanır (easeOut(t') = 1 − easeOut(t)).
 export function revertLane(p) {
   const current = p.lane;
   p.lane = p.fromLane;
   p.fromLane = current;
-  p.laneT = 1 - p.laneT;
+  p.laneT = 1 - Math.sqrt(easeOut(p.laneT));
 }
 
 function updateAir(p, dt, tuning, surfaceY) {
