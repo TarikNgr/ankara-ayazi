@@ -3,3 +3,4 @@ node_modules/
 # Skill dosyaları skills-lock.json ile geri yüklenir: npx skills install
 .claude/skills/
 .claude/settings.local.json
+.superpowers/
