@@ -9,7 +9,8 @@ export const TUNING = {
   laneChangeDuration: 0.15,
 
   jumpDuration: 0.65,
-  jumpHeight: 1.6,
+  // 2,4 m: stilize basık EGO otobüsünün (2,0 m) üstüne zıplanabilsin, Ankaray vagonuna (3,2 m) zıplanamasın.
+  jumpHeight: 2.4,
   slideDuration: 0.65,
   fastFallSpeed: 18,
 
@@ -36,8 +37,26 @@ export const TUNING = {
 
   world: { lampSpacing: 18, lampHeight: 4.5, sidewalkWidth: 2.2, stripeLength: 3, stripeGap: 4, stripeWidth: 0.12 },
 
-  // Debug hitbox çizimi için oyuncu gövde boyu (m).
-  playerHeight: 1.6, slideHeight: 0.8,
+  // Çarpışma kutusu (m). Kayarken boy yarıya iner: yüksek tabelanın (alt 1,0 m) altından geçilir.
+  player: { width: 0.8, depth: 0.6, height: 1.6, slideHeight: 0.8 },
+
+  score: { perMeter: 1, perCollectible: 10 },
+  crashDelay: 0.7,
+  crashVibrateMs: 80,
+
+  obstacles: {
+    poolSize: 40,
+    firstRowDistance: 60,
+    // Oyuncunun engeli görüp tepki vermesi için ayrılan süre; sıra aralığı buna göre hesaplanır.
+    reactionTime: 0.55,
+    stepTolerance: 0.3,
+    landingClearance: 0.5,
+    activationDistance: 60,
+    maxPerRow: 2,
+    frostSlowFactor: 2,
+    frostSlowDuration: 2,
+    platformSusamChance: 0.6,
+  },
 
   snow: { count: 60, minSpeed: 30, maxSpeed: 80, drift: 15 },
 

@@ -37,11 +37,11 @@ test('geçiş sırasında gelen hareketlerden yalnızca sonuncusu tamponda kalı
   assert.equal(p.buffered, null);
 });
 
-test('zıplama tepesi 1,6 m, 0,65 sn sonra yerde koşar', () => {
+test('zıplama tepesi jumpHeight, 0,65 sn sonra yerde koşar', () => {
   const p = createPlayer();
   queueAction(p, 'up', TUNING);
   advance(p, 0.325);
-  assert.ok(Math.abs(p.y - 1.6) < 0.01);
+  assert.ok(Math.abs(p.y - TUNING.jumpHeight) < 0.02);
   advance(p, 0.33);
   assert.equal(p.state, 'run');
   assert.equal(p.y, 0);

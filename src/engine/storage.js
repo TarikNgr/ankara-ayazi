@@ -19,6 +19,22 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function sameType(value, fallback) {
+  if (Array.isArray(fallback)) return Array.isArray(value) && value.every((v) => typeof v === 'string');
+  if (typeof fallback === 'number') return Number.isFinite(value);
+  return typeof value === typeof fallback;
+}
+
+// Eski, bozuk ya da elle değiştirilmiş kayıtta yanlış tipteki alan varsayılana düşer:
+// ör. "soundOn":"false" sesi açık sanmasın, "unlocked":"simit" karakter sistemini bozmasın.
+function sanitize(parsed) {
+  const save = defaultSave();
+  for (const key of Object.keys(save)) {
+    if (key !== 'schemaVersion' && key in parsed && sameType(parsed[key], save[key])) save[key] = parsed[key];
+  }
+  return save;
+}
+
 // backend: localStorage benzeri { getItem, setItem }. Erişilemiyorsa null verilir;
 // oyun yine varsayılanlarla çalışır.
 export function createStorage(backend) {
@@ -29,7 +45,7 @@ export function createStorage(backend) {
         if (!raw) return defaultSave();
         const parsed = JSON.parse(raw);
         if (!isPlainObject(parsed)) return defaultSave();
-        return { ...defaultSave(), ...parsed, schemaVersion: SCHEMA_VERSION };
+        return sanitize(parsed);
       } catch {
         return defaultSave();
       }

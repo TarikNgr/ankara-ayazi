@@ -51,3 +51,24 @@ test('defaultSave her çağrıda yeni kopya verir', () => {
   a.unlocked.push('kedi');
   assert.deepEqual(defaultSave().unlocked, ['simit', 'armut']);
 });
+
+test('yanlış tipteki alanlar varsayılana düşer', () => {
+  const raw = '{"soundOn":"false","unlocked":"simit","bestScore":"x","totalPoints":1e999,"selectedCharacter":5}';
+  const save = createStorage(memoryBackend(raw)).load();
+  assert.equal(save.soundOn, true);
+  assert.deepEqual(save.unlocked, ['simit', 'armut']);
+  assert.equal(save.bestScore, 0);
+  assert.equal(save.totalPoints, 0);
+  assert.equal(save.selectedCharacter, 'simit');
+});
+
+test('doğru tipteki alanlar korunur', () => {
+  const save = createStorage(memoryBackend('{"unlocked":["simit","kedi"],"soundOn":false}')).load();
+  assert.deepEqual(save.unlocked, ['simit', 'kedi']);
+  assert.equal(save.soundOn, false);
+});
+
+test('içinde metin olmayan dizi varsayılana düşer', () => {
+  const save = createStorage(memoryBackend('{"unlocked":["simit",3]}')).load();
+  assert.deepEqual(save.unlocked, ['simit', 'armut']);
+});
