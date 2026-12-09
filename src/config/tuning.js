@@ -53,6 +53,7 @@ export const TUNING = {
     // Oyuncunun engeli görüp tepki vermesi için ayrılan süre; sıra aralığı buna göre hesaplanır.
     reactionTime: 0.55,
     stepTolerance: 0.3,
+    busTopHeight: 1.5, // bu yükseklikteki yüzeye konmak 'otobüs üstü' olayıdır
     landingClearance: 0.5,
     activationDistance: 60,
     maxPerRow: 2,
@@ -86,6 +87,11 @@ export const TUNING = {
   },
   // Menü'ye dönüşte ikinci hızlı dokunuş koşu başlatmasın (sn).
   menuTapGuard: 0.35,
+
+  // Replikler: iki replik arası en az minGap, ekranda show sn; idleAfter sn hareketsizlikte "idle".
+  lines: { minGap: 4, show: 2.8, idleAfter: 6 },
+  // Kıl payı: engelin şeridinden ayrıldıktan sonra bu süre içinde engel geçerse.
+  nearMissWindow: 0.35,
 
   countdownSeconds: 3,
   defaultSeed: 1923,

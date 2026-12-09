@@ -31,6 +31,10 @@ export const UI_TEXT = {
   lockedSuffix: ' puanda açılır',
   selectedLabel: 'Seçili',
   lockIcon: '🔒',
+  roundComplete: 'Tur tamamlandı',
+  qualityLabel: 'Kalite',
+  qualityHigh: 'Yüksek',
+  qualityLow: 'Düşük',
 };
 
 // Çarpınca rastgele gösterilir; ard arda aynısı gelmez. Mizah şehrin kendisinden gelir.
@@ -52,4 +56,43 @@ export const END_MESSAGES = [
 // Engel tabelalarında yazan kısa metinler.
 export const SIGN_TEXT = {
   barrierHigh: 'YOL ÇALIŞMASI',
+};
+
+// Anıtkabir yolunda çarpılırsa: mizahsız, sade kapanış.
+export const END_MESSAGES_CALM = [
+  'Koşu burada sona erdi.',
+  'Yol burada tamamlandı. Yeniden başlayabilirsin.',
+  'Bir nefes al, yeniden başla.',
+];
+
+// Altyazı replikleri. Olay anahtarına bağlıdır; '*kelime*' sarı vurgulanır.
+// Mizah şehrin kendisinden: ayaz, yokuş, kalabalık otobüs, çay, buluşma. Siyaset yok.
+// Anıtkabir yolu için kayıt yoktur (o bölgede replik söylenmez).
+export const LINES = {
+  start: [
+    'Ayaz *bıçak* gibi, koş da ısın!',
+    'Kızılay’da buluşacaktık, *geç kalıyorsun*!',
+    'Atkını sıkı bağla, *ayaz* var.',
+    'Hadi, çay demlenene kadar *bir tur*!',
+    'Ankara’da yürünmez, *koşulur*.',
+    'Eldivenler takıldı mı? *Başlıyoruz*!',
+  ],
+  zoneEnter: {
+    kizilay: ['Kızılay’da buluşuyoruz, *Güvenpark* tarafında!', 'Kızılay kalabalık, *dirsekler* hazır.'],
+    ulus: ['Ulus’tayız, *Kale* göründü!', 'Ulus’ta simit *daha* sıcak.'],
+    kale: ['Yokuş başladı, *dizler* hazır mı?', 'Kale yamacı: ayaz burada *iki kat*.'],
+    genclik: ['Gençlik Parkı: kuğulara *selam* ver.', 'Göl donmuş, *kuğular* üşümüş.'],
+    tunali: ['Tunalı’da vitrin bakmak yok, *koş*!', 'Tunalı Hilmi: kahveler sıcak, *yol* buz.'],
+    cankaya: ['Atakule göründü, *yukarı* bakma, yola bak!', 'Çankaya yokuşu: Ankara’nın *spor salonu*.'],
+    odtu: ['ODTÜ ormanı: ağaçları *öğrenciler* dikti.', 'Bu yokuş *final* haftasından zor.', 'Bilkent’ten gelen var mı? *Şaka* şaka.'],
+  },
+  powerup: {
+    tea: ['Tavşan kanı çay, *ayaz* neymiş?', 'Bir çay içelim, *ısınalım*.', 'İnce belli bardak, *kalın* kalkan.'],
+    card: ['Kart okundu, *ne varsa* gelsin!', 'Bakiye yeterli, *hepsi* senin.'],
+    sun: ['Hitit Güneşi parlıyor, *uç* bakalım!', 'Ankara’nın güneşi *kışın* da var!'],
+  },
+  nearMiss: ['Az kalsın *orta açılıyordun*!', 'Kıl payı! *Ayaz* bile kaçırdı.', 'Şoför bey, *gördün mü*?', 'Oh be, *kıl payı*!'],
+  busTop: ['Orta açılın, *üstte* yer var!', 'Otobüsün en iyi koltuğu: *çatı*.', 'Otobüs dolu, *tavan* boş.'],
+  newRecord: ['Yeni rekor! *Ayaz* da alkışlıyor.', 'Rekor kırıldı, *çaylar* benden!', 'Bu skor *Kızılay*’a yazılır!'],
+  idle: ['Dondun mu? *Kaydır* biraz!', 'Ayazda durmak yok, *hareket*!', 'Ellerin cebinde mi? *Çıkar* da kaydır.'],
 };

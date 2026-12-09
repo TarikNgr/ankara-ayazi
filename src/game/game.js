@@ -8,9 +8,12 @@ import {
   isRocket, rocketAltitude, applyMagnet, effectOf,
 } from './powerups.js';
 import { speedAt } from './world.js';
+import { zoneIndexAt, roundAt } from './zones.js';
+import { createEvents, resetEvents, recordPlayerEvents, detectNearMiss } from './events.js';
 
 // Tek bir koşunun durumu. DOM'a dokunmaz: Node'da test edilebilir ve debug'da tohumla tekrarlanabilir.
-export function createGame(seed, characterId, tuning) {
+// startDistance: debug'da (?zone=N) koşu bir bölgenin başından başlar.
+export function createGame(seed, characterId, tuning, startDistance = 0) {
   const game = {
     seed,
     characterId,
@@ -22,8 +25,8 @@ export function createGame(seed, characterId, tuning) {
     powerups: createPowerupPool(tuning.powerups.poolSize),
     power: createPowerState(),
     pools: null,
-    distance: 0,
-    prevDistance: 0,
+    distance: startDistance,
+    prevDistance: startDistance,
     speed: tuning.baseSpeed,
     collected: 0,
     time: 0,
@@ -31,7 +34,20 @@ export function createGame(seed, characterId, tuning) {
     slowUntil: 0,
     surfaceY: 0,
     inFrost: false,
+    events: createEvents(),
+    zoneIndex: zoneIndexAt(startDistance, tuning),
+    round: roundAt(startDistance, tuning),
+    laneChangedAt: -Infinity,
+    onPlatform: false,
+    // Önceki karenin sonundaki oyuncu durumu: hareketler (queueAction) kareler arasında
+    // uygulandığı için olaylar buna göre çıkarılır.
+    lastState: 'run',
+    lastLane: 0,
+    lastGrounded: true,
   };
+  game.spawner.rows.nextDist += startDistance;
+  game.spawner.nextPowerupDist += startDistance;
+  game.speed = speedAt(startDistance, tuning);
   game.pools = { collectibles: game.collectibles, obstacles: game.obstacles, powerups: game.powerups };
   spawnAhead(game, tuning);
   return game;
@@ -66,6 +82,7 @@ function resolveHit(game, hit, tuning) {
   }
   if (hit !== 'crash') return;
   if (effectOf(game.power) === 'shield') {
+    game.events.shieldBreak = true;
     game.obstacles.release(game.obstacles.lastCrash);
     game.power.type = null;
     game.power.timeLeft = 0;
@@ -73,6 +90,7 @@ function resolveHit(game, hit, tuning) {
     return;
   }
   game.crashed = true;
+  game.events.crash = true;
   game.player.state = 'crash';
 }
 
@@ -80,14 +98,36 @@ function resolveHit(game, hit, tuning) {
 // Çay ayaza karşı ısıtır: kalkan varken yavaşlatma başlamaz.
 function updateFrost(game, tuning) {
   const inFrost = frostAt(game.obstacles, game.distance);
-  if (inFrost && !game.inFrost && effectOf(game.power) !== 'shield') {
-    game.slowUntil = game.time + tuning.obstacles.frostSlowDuration;
+  if (inFrost && !game.inFrost) {
+    game.events.frost = true;
+    if (effectOf(game.power) !== 'shield') game.slowUntil = game.time + tuning.obstacles.frostSlowDuration;
   }
   game.inFrost = inFrost;
 }
 
+// Bölge/tur değişimi ve otobüs/vagon üstüne konma; olaylar yalnızca geçiş karesinde.
+function updatePlaceEvents(game, tuning) {
+  const e = game.events;
+  const zone = zoneIndexAt(game.distance, tuning);
+  if (zone !== game.zoneIndex) {
+    game.zoneIndex = zone;
+    e.zone = zone;
+  }
+  const round = roundAt(game.distance, tuning);
+  if (round !== game.round) {
+    game.round = round;
+    e.round = true;
+  }
+  const p = game.player;
+  const onPlatform = p.grounded && game.surfaceY >= tuning.obstacles.busTopHeight;
+  if (onPlatform && !game.onPlatform) e.busTop = true;
+  game.onPlatform = onPlatform;
+}
+
 export function updateGame(game, dt, tuning) {
+  resetEvents(game.events);
   if (game.crashed) return;
+  const p = game.player;
   game.time += dt;
   game.speed = speedAt(game.distance, tuning);
   game.prevDistance = game.distance;
@@ -95,16 +135,28 @@ export function updateGame(game, dt, tuning) {
   updateObstacles(game.obstacles, game.distance, dt, tuning);
   updatePower(game, dt, tuning);
   movePlayer(game, dt, tuning);
+  recordPlayerEvents(game.events, p, game.lastState, game.lastLane, game.lastGrounded);
+  game.lastState = p.state;
+  game.lastLane = p.lane;
+  game.lastGrounded = p.grounded;
+  if (game.events.lane) game.laneChangedAt = game.time;
 
   const hit = checkCollisions(game.obstacles, game.player, game.distance, game.prevDistance, tuning, isInvulnerable(game));
   resolveHit(game, hit, tuning);
   if (game.crashed) return;
+  if (detectNearMiss(game, tuning)) game.events.nearMiss = true;
   updateFrost(game, tuning);
+  updatePlaceEvents(game, tuning);
 
   const picked = pickupPowerups(game.powerups, game.player, game.distance, tuning);
-  if (picked) activatePower(game, picked, tuning);
+  if (picked) {
+    activatePower(game, picked, tuning);
+    game.events.powerup = picked;
+  }
   if (effectOf(game.power) === 'magnet') applyMagnet(game.collectibles, game.player, game.distance, dt, tuning);
 
   spawnAhead(game, tuning);
-  game.collected += collectAndCull(game.collectibles, game.player, game.distance, tuning);
+  const got = collectAndCull(game.collectibles, game.player, game.distance, tuning);
+  game.collected += got;
+  game.events.collect = got;
 }
