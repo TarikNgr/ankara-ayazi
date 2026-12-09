@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectSwipe, createSwipeTracker } from '../src/engine/input.js';
+import { detectSwipe, createSwipeTracker, isControlTarget } from '../src/engine/input.js';
 
 test('baskın eksene göre yön bulunur', () => {
   assert.equal(detectSwipe(40, 5, 30), 'right');
@@ -15,16 +15,46 @@ test('eşiğin altındaki hareket yok sayılır', () => {
 
 test('tracker eşik geçilince parmak kalkmadan eylem verir, bir kez', () => {
   const t = createSwipeTracker(30);
-  t.start(0, 0);
-  assert.equal(t.move(10, 0), null);
-  assert.equal(t.move(35, 0), 'right');
-  assert.equal(t.move(80, 0), null);
-  t.end();
-  t.start(0, 0);
-  assert.equal(t.move(0, -35), 'up');
+  t.start(1, 0, 0);
+  assert.equal(t.move(1, 10, 0), null);
+  assert.equal(t.move(1, 35, 0), 'right');
+  assert.equal(t.move(1, 80, 0), null);
+  t.end(1);
+  t.start(2, 0, 0);
+  assert.equal(t.move(2, 0, -35), 'up');
 });
 
 test('start olmadan move eylem üretmez', () => {
   const t = createSwipeTracker(30);
-  assert.equal(t.move(100, 0), null);
+  assert.equal(t.move(1, 100, 0), null);
+});
+
+test('ikinci parmak takip edilen hareketi sıfırlamaz, tetiklemez', () => {
+  const t = createSwipeTracker(30);
+  t.start(1, 100, 500);
+  t.start(2, 300, 500); // ikinci başparmak ekrana konur
+  assert.equal(t.move(1, 105, 500), null); // ilk parmağın küçük kayması sol eylem üretmemeli
+  assert.equal(t.move(2, 360, 500), null); // takip edilmeyen parmak eylem üretmez
+  assert.equal(t.move(1, 140, 500), 'right');
+});
+
+test('başka parmağın kalkması süren kaydırmayı bitirmez', () => {
+  const t = createSwipeTracker(30);
+  t.start(1, 0, 0);
+  t.end(2);
+  assert.equal(t.move(1, 0, 40), 'down');
+});
+
+test('ateşlenmiş hareket ikinci parmak gelince tekrar ateşlenmez', () => {
+  const t = createSwipeTracker(30);
+  t.start(1, 0, 0);
+  assert.equal(t.move(1, 40, 0), 'right');
+  t.start(2, 200, 0);
+  assert.equal(t.move(1, 120, 0), null);
+});
+
+test('buton üstünde başlayan dokunuş kaydırma sayılmaz', () => {
+  assert.equal(isControlTarget({ closest: (sel) => (sel === 'button' ? {} : null) }), true);
+  assert.equal(isControlTarget({ closest: () => null }), false);
+  assert.equal(isControlTarget(null), false);
 });

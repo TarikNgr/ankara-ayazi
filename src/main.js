@@ -112,7 +112,9 @@ function bindUi() {
   document.getElementById('btn-pause').setAttribute('aria-label', UI_TEXT.pauseLabel);
   updateSoundButton();
 
-  document.getElementById('start').addEventListener('pointerup', startRun);
+  // pointerup yerine click: başlangıç ekranı kapanınca aynı dokunuşun "hayalet tıklaması"
+  // yeni görünen duraklat/ses butonuna düşmesin.
+  document.getElementById('start').addEventListener('click', startRun);
   document.getElementById('btn-pause').addEventListener('click', pause);
   document.getElementById('btn-resume').addEventListener('click', resume);
   document.getElementById('btn-sound').addEventListener('click', () => {

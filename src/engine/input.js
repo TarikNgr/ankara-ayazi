@@ -9,28 +9,36 @@ export function detectSwipe(dx, dy, threshold) {
   return dy > 0 ? 'down' : 'up';
 }
 
+// Tek bir parmak (touch identifier) takip edilir: iki başparmakla oynarken ikinci parmak
+// başlangıç noktasını kaydırıp istenmeyen eylem üretmesin, kalkınca süren hareketi bitirmesin.
 export function createSwipeTracker(threshold) {
-  let tracking = false;
+  let activeId = null;
   let fired = false;
   let startX = 0;
   let startY = 0;
   return {
-    start(x, y) {
-      tracking = true;
+    start(id, x, y) {
+      if (activeId !== null) return;
+      activeId = id;
       fired = false;
       startX = x;
       startY = y;
     },
-    move(x, y) {
-      if (!tracking || fired) return null;
+    move(id, x, y) {
+      if (id !== activeId || fired) return null;
       const action = detectSwipe(x - startX, y - startY, threshold);
       if (action) fired = true;
       return action;
     },
-    end() {
-      tracking = false;
+    end(id) {
+      if (id === activeId) activeId = null;
     },
   };
+}
+
+// Butonda başlayan dokunuş kaydırma sayılmaz: duraklata basarken parmak kayarsa şerit değişmesin.
+export function isControlTarget(target) {
+  return Boolean(target?.closest?.('button'));
 }
 
 const KEY_ACTIONS = {
@@ -43,18 +51,22 @@ export function attachInput(element, onAction, { threshold, keyboard }) {
   const tracker = createSwipeTracker(threshold);
 
   function onStart(e) {
-    const t = e.changedTouches[0];
-    tracker.start(t.clientX, t.clientY);
+    if (isControlTarget(e.target)) return;
+    const touches = e.changedTouches;
+    for (let i = 0; i < touches.length; i++) tracker.start(touches[i].identifier, touches[i].clientX, touches[i].clientY);
   }
   function onMove(e) {
     // Sayfa kaydırması/zoom oyunu bölmesin.
     e.preventDefault();
-    const t = e.changedTouches[0];
-    const action = tracker.move(t.clientX, t.clientY);
-    if (action) onAction(action);
+    const touches = e.changedTouches;
+    for (let i = 0; i < touches.length; i++) {
+      const action = tracker.move(touches[i].identifier, touches[i].clientX, touches[i].clientY);
+      if (action) onAction(action);
+    }
   }
-  function onEnd() {
-    tracker.end();
+  function onEnd(e) {
+    const touches = e.changedTouches;
+    for (let i = 0; i < touches.length; i++) tracker.end(touches[i].identifier);
   }
   function onKey(e) {
     const action = KEY_ACTIONS[e.key];

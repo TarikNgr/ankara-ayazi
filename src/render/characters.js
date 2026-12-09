@@ -4,9 +4,6 @@ const TAU = Math.PI * 2;
 // Susam tanelerinin halka üzerindeki açıları: her karede rastgele üretilmesin diye sabit.
 const SESAME_ANGLES = [0.2, 0.9, 1.5, 2.3, 2.9, 3.6, 4.2, 4.9, 5.5, 6.0];
 
-function findCharacter(id) {
-  return CHARACTERS.find((c) => c.id === id) ?? CHARACTERS.find((c) => c.id === DEFAULT_CHARACTER);
-}
 
 function drawShadow(ctx, px, groundY, s, player) {
   // Havalandıkça gölge küçülür: zıplama yüksekliği okunur olsun.
@@ -129,9 +126,21 @@ function drawSimit(ctx, px, groundY, bodyY, s, player, time, tuning, def) {
 // Henüz çizilmeyen karakterler Simit'e düşer; yeni karakter = buraya bir çizici eklemek.
 const CHARACTER_DRAWERS = { simit: drawSimit };
 
+// id → { def, draw } tablosu modül yüklenirken bir kez kurulur: karede arama/closure üretilmesin.
+const RESOLVED = {};
+const FALLBACK = {
+  def: CHARACTERS.find((c) => c.id === DEFAULT_CHARACTER),
+  draw: CHARACTER_DRAWERS[DEFAULT_CHARACTER],
+};
+for (const def of CHARACTERS) {
+  RESOLVED[def.id] = CHARACTER_DRAWERS[def.id] ? { def, draw: CHARACTER_DRAWERS[def.id] } : FALLBACK;
+}
+
+export function resolveCharacter(id) {
+  return RESOLVED[id] ?? FALLBACK;
+}
+
 export function drawCharacter(ctx, id, px, groundY, bodyY, s, player, time, tuning) {
-  const def = findCharacter(id);
-  const drawer = CHARACTER_DRAWERS[def.id] ?? drawSimit;
-  const drawDef = CHARACTER_DRAWERS[def.id] ? def : findCharacter(DEFAULT_CHARACTER);
-  drawer(ctx, px, groundY, bodyY, s, player, time, tuning, drawDef);
+  const entry = resolveCharacter(id);
+  entry.draw(ctx, px, groundY, bodyY, s, player, time, tuning, entry.def);
 }
