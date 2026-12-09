@@ -217,3 +217,12 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
 - AnkaraKart mıknatısı toplanabilirleri şeritler arası çeker; bu yüzden toplanabilir öğesinin ayrı bir `x` alanı var.
 - Power-up'lar sıra arasındaki boşluğa, susam dizisinin şeridine düşmeyecek şekilde konur: ilki 250 m'den sonra, sonra 400–600 m arayla.
 - Menü'ye dönünce 0,35 sn boyunca başlangıç ekranındaki dokunuşlar (başlat ve Karakter butonu) yok sayılır; çift dokunuş koşu başlatmaz.
+- Aşama 4 bölgeleri `config/zones.js`'te: her bölge kendi paleti, kodla çizilen silueti (city/castle/trees/tower/monument) ve engel ağırlıklarıyla. Engel ağırlıkları yalnızca bölgelerde durur (`obstacles.js`'te ağırlık yok); sıra tipi, sıranın mesafesinin bölgesinden seçilir.
+- Anıtkabir yolu: `powerups:false, lines:false, calm:true`; yalnızca `fenceLow` ve `stoneBarrier` (ve ayaz). Sakin bölgede bölge zili/otobüs üstü sesi çalmaz, toplama perdesi yükselmez; çarpınca `END_MESSAGES_CALM`.
+- Tur hızı: tek, sürekli tırmanış (500 m'de %5) × (1 + 0,1 × tur), üst sınır sabit 2,2×; tur geçişinde hız düşmez.
+- Oyun olayları `game.events` (her karede sıfırlanan tek nesne); ses, replik ve bölge şeridi `src/feedback.js`'te buna tepki verir. Oyuncu olayları önceki karenin sonundaki duruma göre çıkarılır, çünkü hareketler kareler arasında uygulanır.
+- Replikler `LINES` (olay → liste, bölge/power-up alt anahtarları), `*vurgu*` sarı; DOM'a `textContent` ile yazılır.
+- Sesler Web Audio ile sentezlenir (`config/sounds.js`); müzik yok. Web Audio yoksa oyun sessiz çalışır.
+- Kalite: Düşük = DPR 1, kar yarı, sis düz şerit, siluet ayrıntısı az. Otomatik düşüş oturumun ilk koşusunda gerçek kare sürelerine bakar, yalnızca o oturum için geçerlidir (kaydedilmez); elle seçim kaydedilir.
+- Arka plan görselleri isteğe bağlı: `assets/backgrounds/<bölge>.webp` varsa ufkun üstüne "cover" çizilir, yoksa kodla çizilen siluet; başarısız yükleme oturumda tekrar denenmez. Bölge geçişi 1 sn çapraz geçiş.
+- Debug: `?debug=1&zone=N` koşuyu N. bölgenin başından başlatır.

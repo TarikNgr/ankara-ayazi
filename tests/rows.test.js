@@ -8,12 +8,12 @@ import { TUNING } from '../src/config/tuning.js';
 const LIMIT = 3000;
 const O = TUNING.obstacles;
 
-function generate(seed, speed) {
+function generate(seed, speed, limit = LIMIT) {
   const rng = createRng(seed);
   const state = createRowState(TUNING);
   const out = createRowOut();
   const rows = [];
-  while (state.nextDist < LIMIT) {
+  while (state.nextDist < limit) {
     planNextRow(state, speed, rng, TUNING, out);
     const entries = [];
     for (let i = 0; i < out.count; i++) entries.push({ ...out.entries[i] });
@@ -121,7 +121,7 @@ test('rampasız vagon engelleyicidir, rampalı vagonun hemen önünde rampa vard
 
 test('her engel tipi üretilebiliyor', () => {
   const seen = new Set();
-  for (let seed = 1; seed <= 50; seed++) for (const r of generate(seed, 14)) for (const e of r.entries) seen.add(e.typeId);
+  for (let seed = 1; seed <= 50; seed++) for (const r of generate(seed, 14, 6400)) for (const e of r.entries) seen.add(e.typeId);
   for (const id of Object.keys(OBSTACLE_TYPES)) assert.ok(seen.has(id), id);
 });
 

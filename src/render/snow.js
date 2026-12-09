@@ -4,7 +4,8 @@ export function createSnow(count, width, height, rng) {
   for (let i = 0; i < count; i++) {
     flakes.push({ x: rng.next() * width, y: rng.next() * height, size: 1 + rng.next() * 2, speed: 0, phase: rng.next() * 6.28 });
   }
-  return { flakes, width, height, rng };
+  // active: çizilen/güncellenen tanecik sayısı (Düşük kalitede azalır).
+  return { flakes, width, height, rng, active: count };
 }
 
 export function resizeSnow(snow, width, height) {
@@ -15,7 +16,7 @@ export function resizeSnow(snow, width, height) {
 export function updateSnow(snow, dt, time, tuning) {
   const cfg = tuning.snow;
   const flakes = snow.flakes;
-  for (let i = 0; i < flakes.length; i++) {
+  for (let i = 0; i < snow.active; i++) {
     const f = flakes[i];
     if (f.speed === 0) f.speed = cfg.minSpeed + snow.rng.next() * (cfg.maxSpeed - cfg.minSpeed);
     f.y += f.speed * dt;
@@ -30,7 +31,7 @@ export function updateSnow(snow, dt, time, tuning) {
 export function drawSnow(ctx, snow) {
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   const flakes = snow.flakes;
-  for (let i = 0; i < flakes.length; i++) {
+  for (let i = 0; i < snow.active; i++) {
     const f = flakes[i];
     ctx.fillRect(f.x, f.y, f.size, f.size);
   }

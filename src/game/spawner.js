@@ -1,6 +1,7 @@
 import { createRowState, createRowOut, planNextRow } from './rows.js';
 import { placeObstacle } from './obstacles.js';
 import { maybeSpawnPowerup } from './powerups.js';
+import { speedAt } from './world.js';
 
 // Engeller adil sıra planlayıcıdan (rows.js) gelir; susamlar sıraların arasındaki boşluğa
 // ve otobüs/vagon üstüne konur, böylece hiçbir susam bir engelin içine düşmez.
@@ -63,7 +64,9 @@ function spawnGapSusam(spawner, speed, pool, rng, tuning, start, end) {
 export function updateSpawner(spawner, playerDist, speed, pools, rng, tuning) {
   const out = spawner.rowOut;
   while (spawner.rows.nextDist < playerDist + tuning.spawn.aheadDistance) {
-    planNextRow(spawner.rows, speed, rng, tuning, out);
+    // Sıra 140 m ileride: oyuncu oraya vardığında hız basamak ya da tur bonusuyla artmış olabilir.
+    const rowSpeed = Math.max(speed, speedAt(spawner.rows.nextDist, tuning));
+    planNextRow(spawner.rows, rowSpeed, rng, tuning, out);
     for (let k = 0; k < out.count; k++) {
       const e = out.entries[k];
       const o = placeObstacle(pools.obstacles, e.typeId, e.lane, e.dist, e.height);
@@ -71,7 +74,7 @@ export function updateSpawner(spawner, playerDist, speed, pools, rng, tuning) {
     }
     const start = out.dist + out.span + 2;
     const end = spawner.rows.nextDist - 2;
-    const susamLane = spawnGapSusam(spawner, speed, pools.collectibles, rng, tuning, start, end);
+    const susamLane = spawnGapSusam(spawner, rowSpeed, pools.collectibles, rng, tuning, start, end);
     maybeSpawnPowerup(spawner, start, end, spawner.rows.occupiedUntil, susamLane, pools.powerups, rng, tuning);
   }
 }

@@ -14,3 +14,9 @@ test('hız her 500 m\'de %5 artar', () => {
 test('hız başlangıcın 2,2 katını geçmez', () => {
   assert.ok(close(speedAt(1e6, TUNING), 30.8));
 });
+
+test('her turda hız %10 bonus alır, sınır aynı kalır', () => {
+  const expected = Math.min(14 * 2.2, 14 * Math.pow(1.05, 12) * 1.1);
+  assert.ok(close(speedAt(6400, TUNING), expected));
+  assert.ok(speedAt(6400, TUNING) > speedAt(6399, TUNING));
+});

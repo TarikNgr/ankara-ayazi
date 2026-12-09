@@ -1,5 +1,6 @@
 import { createPool } from '../engine/pool.js';
 import { POWERUP_TYPES } from '../config/powerups.js';
+import { zoneAt } from './zones.js';
 
 // Power-up'lar: yoldaki öğeler (havuz) + oyuncunun etkin gücü (game.power).
 // Aynı anda tek güç olur; yenisi eskisinin yerine geçer, dokunulmazlık süresi korunur.
@@ -30,6 +31,7 @@ export function maybeSpawnPowerup(spawner, gapStart, gapEnd, occupiedUntil, skip
   const P = tuning.powerups;
   if (spawner.nextPowerupDist > gapStart || gapEnd - gapStart < P.minGapLength) return;
   const dist = (gapStart + gapEnd) / 2;
+  if (!zoneAt(dist, tuning).powerups) return; // sıradaki uygun boşluk beklenir
   const n = tuning.laneCount;
   const first = Math.floor(rng.next() * n);
   for (let k = 0; k < n; k++) {

@@ -1,5 +1,4 @@
 import { project } from '../engine/projection.js';
-import { drawBackground } from './background.js';
 import { drawRoad, drawLamps } from './road.js';
 import { drawItem, drawPowerupItem } from './items.js';
 import { drawObstacle } from './obstacles.js';
@@ -108,7 +107,8 @@ export function drawScene(view, game, tuning, debug) {
   // İrtifa yol yüzeyine göre (0) alınır: inişin sonunda kamera kesintisiz yerine döner.
   const lift = isRocket(game.power) ? rocketAltitude(game.power, tuning, 0) * tuning.powerups.rocketCameraLift : 0;
   cam.height = tuning.camera.height + lift;
-  drawBackground(ctx, view.background, width, height);
+  view.backdrops.ensure(game.zoneIndex, game.time, view, view.quality !== 'low', tuning.colors, tuning.defaultSeed);
+  view.backdrops.draw(ctx, width, height, game.time);
   drawRoad(ctx, cam, game.distance, tuning);
   drawLamps(ctx, cam, game.distance, tuning);
   ensureList(game);
