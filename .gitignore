@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+# Skill dosyaları skills-lock.json ile geri yüklenir: npx skills install
+.claude/skills/
+.claude/settings.local.json

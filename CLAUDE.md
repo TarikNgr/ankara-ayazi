@@ -1,0 +1,197 @@
+# CLAUDE.md – Ankara Ayazı
+
+Bu dosya projenin kalıcı kuralları ve bağlamıdır. Her oturumda önce bunu oku.
+Ayrıntılı oyun tasarımı için `docs/PROMPT.md` dosyasına bak (varsa). Çelişki olursa bu dosya kazanır.
+
+## Proje Özeti
+- **Oyunun adı:** Ankara Ayazı. Kullanıcıya görünen her yerde (başlık, manifest `name`/`short_name`, README, sayfa `<title>`) bu ad kullanılır. Repo/klasör adı: `ankara-ayazi`.
+- **Ne:** Telefonda tarayıcıdan oynanan, dikey ekran, 3 şeritli, arkaya doğru perspektifli sonsuz koşu oyunu.
+- **Tema:** Ankara. Oyuncu şehrin ünlü yerlerinde sırayla koşar: Kızılay → Ulus → Kale yamacı → Gençlik Parkı → Tunalı Hilmi → Çankaya/Atakule → ODTÜ ormanı yolu → Anıtkabir yolu. Anıtkabir bölgesinden sonra sade bir "Tur tamamlandı" geçişi olur ve oyun Kızılay'dan, bir kademe daha hızlı devam eder (oyun sonsuzdur, yalnızca çarpınca biter).
+- **Ton:** Ankara'nın günlük hayatıyla sevgiyle dalga geçen mizah. Dil: tamamen Türkçe.
+- **Kimlik:** Oyun bir Ankara kış akşamında geçer. Ayaz, oyunun hem adı hem atmosferidir: soğuk hava, buz gibi rüzgâr, ağızdan çıkan buhar; buna karşılık sıcak sokak lambaları ve çay. Görsel, ses ve replik kararları bu kimliğe uyar.
+- **Mekanik referansı:** Klasik 3 şeritli sonsuz koşu oyunları. Referans oyunların adı, görseli, sesi veya metni oyunda, README'de ya da mağaza/tanıtım metinlerinde kullanılmaz.
+- **Hedef cihaz:** SADECE telefon (dikey). Test tarayıcıları: iOS Safari ve Android Chrome. Masaüstü uyumu hedef değil. Klavye yalnızca geliştirme sırasında test içindir.
+
+## Karakterler
+| Karakter | Toplanabilir | Durum |
+|---|---|---|
+| Ankara Simidi | Susam | Varsayılan, açık |
+| Ankara Armudu | Armut | Açık |
+| Angora Kedisi | Balık | 100 toplam puanda açılır |
+| Tiftik Keçisi | Tiftik Yumağı | 300 toplam puanda açılır |
+
+- Karakterler yalnızca görünüştür: hız, zıplama ve hitbox hepsinde aynıdır.
+- Hepsi kodla çizilir (Canvas). Dışarıdan görsel dosyası zorunlu olmamalı. Seçim localStorage'da saklanır.
+
+## Puan Tanımları
+- **Toplanabilir:** Seçili karakterin toplanabiliri (susam, armut...). Her biri 1 adet sayılır.
+- **Skor (tek oyun):** `mesafe (m) + toplanabilir × 10`. Formül katsayıları `config/tuning.js` içindedir.
+- **En yüksek skor:** Tüm oyunlardaki en büyük skor.
+- **Toplam puan:** Tüm oyunlarda toplanan toplanabilirlerin toplamı. Karakter açma bu değere bakar. Harcanmaz, sadece birikir.
+
+## Teknik Kararlar
+- **Render:** Canvas 2D ile sahte-3D (pseudo-3D) perspektif. Three.js kullanılmaz; çünkü bağımlılık, indirme boyutu ve çevrimdışı önbellek yükü getirir ve bu oyun için gerekmez. Bu karar README'de de yazılır.
+- **Stack:** Vanilla JS (ES modules), framework ve build adımı yok. ES modules nedeniyle oyun `file://` ile değil, her zaman bir sunucudan açılır.
+- **Statik site:** Sunucu kodu yok. Doğrudan GitHub Pages / Netlify'a yüklenebilmeli.
+- **PWA:** `manifest.json` + service worker. Çevrimdışı çalışmalı, ana ekrana eklenebilmeli. Dış CDN'e bağımlılık olmamalı; her şey repo içinden gelir.
+- **Fontlar:** Playfair Display ve Nunito (ikisi de OFL lisanslı) `assets/fonts/` içine `woff2` olarak konur ve yerelden yüklenir. Google Fonts bağlantısı kullanılmaz (çevrimdışı çalışmaz). Yalnızca kullanılan ağırlıklar eklenir. Lisans dosyası fontların yanında durur.
+- **Depolama:** Skor, en yüksek skor, toplam puan, açılan karakterler, seçili karakter, ses ve kalite ayarı → localStorage. Tek bir `storage.js` modülünden geçer, tüm okuma/yazma `try/catch` içinde olur, kayıtta sürüm alanı (`schemaVersion`) bulunur. Boş, bozuk veya erişilemeyen depolamada oyun varsayılanlarla çalışır.
+- **Ses:** Web Audio API ile kodla üretilen (sentezlenen) efektler; ses dosyası zorunlu değil. iOS kısıtı nedeniyle ses ilk dokunuşta (`touchend`) açılır. Ses aç/kapa butonu şart, tercih saklanır.
+- **Performans:** 60 FPS hedefi. Nesne havuzu kullan, döngü içinde yeni nesne/dizi üretme. `devicePixelRatio` en fazla 2 ile sınırlanır. Değişmeyen katmanlar (gökyüzü, uzak siluet) ekran dışı canvas'a bir kez çizilir.
+- **Kalite ayarı:** "Yüksek / Düşük" seçeneği menüde durur. Ayrıca ilk 5 saniyede ortalama FPS 45'in altındaysa otomatik olarak Düşük'e geçilir. Düşük modda DPR 1, sis/gradient sadeleşir, uzak dekor azalır.
+- **Mobil detaylar:** `touch-action: none`, zoom ve sayfa kaydırmayı engelle, safe-area (çentik) boşluklarını hesaba kat, yatay modda "Telefonu dik tut" uyarısı göster ve oyunu duraklat.
+- **Yaşam döngüsü:** Sekme arka plana geçince (`visibilitychange`) oyun otomatik duraklar ve ses askıya alınır. Devam edildiğinde 3-2-1 geri sayımı olur.
+- **Sürüm:** Sürüm numarası tek yerde, `src/version.js` içinde tutulur. Service worker cache adı ve menüdeki küçük sürüm yazısı buradan gelir.
+- **Hata ayıklama:** `?debug=1` ile FPS sayacı, hitbox çizimi ve klavye kontrolü açılır. Normal modda görünmez.
+
+## Klasör Yapısı
+```
+/
+├─ index.html
+├─ manifest.json
+├─ sw.js
+├─ README.md
+├─ CLAUDE.md
+├─ .gitignore
+├─ src/
+│  ├─ main.js            # giriş, oyun döngüsü
+│  ├─ version.js         # tek sürüm kaynağı
+│  ├─ engine/            # render, perspektif projeksiyon, input, ses, pool, storage
+│  ├─ game/              # oyuncu, engeller, toplanabilirler, power-up, çarpışma, state, spawner
+│  ├─ ui/                # menü, karakter seçici, HUD, bitiş ekranı, altyazı
+│  └─ config/
+│     ├─ tuning.js       # hız, zıplama, süreler, skor katsayıları
+│     ├─ characters.js
+│     ├─ zones.js        # bölgeler, uzunluklar, engel havuzları, görsel dosya adları
+│     ├─ obstacles.js
+│     ├─ powerups.js
+│     └─ lines.js        # replikler ve bitiş mesajları
+└─ assets/
+   ├─ fonts/             # woff2 + OFL lisansı
+   ├─ icons/             # PWA ikonları (192, 512, maskable)
+   ├─ backgrounds/       # kizilay.webp, ulus.webp ... (isteğe bağlı)
+   └─ ads/
+      └─ ads.json        # reklam kayıtları
+```
+
+## Config Kuralı (ÖNEMLİ)
+Karakter, bölge, engel, power-up, replik, reklam verisi ve oyun ayar sayıları (hız, süre, mesafe, skor katsayısı) **asla koda gömülmez**, ilgili config dosyasında durur. Yeni bir şey eklemek config'e kayıt eklemekle mümkün olmalı. Bir şeyi koda sabit yazmak üzereysen dur ve config'e taşı.
+
+## Oynanış Kuralları
+- **Kontrol:** sağa/sola kaydır = şerit, yukarı = zıpla, aşağı = kay. Kaydırma eşiği ~30 px (config'de). Havadayken aşağı kaydırmak hızlı iniş yapar. Hareket sırasında gelen yeni kaydırma bir adım tamponlanır, kaybolmaz.
+- **Hız:** mesafeyle kademeli artar, bir üst sınırı vardır. Her tur tamamlandığında taban hız bir kademe yükselir.
+- **Çarpma:** oyun biter ("Game Over" ifadesi kullanılmaz, rastgele Türkçe bitiş mesajı gösterilir). Yandan sürtünme (şerit değiştirirken engelin yanına değmek) oyunu bitirmez, oyuncuyu eski şeridine geri iter.
+- **Adalet kuralı:** Spawner her engel sırasında en az bir geçilebilir yol bırakır. Oyuncunun tepki süresinden kısa aralıkla imkânsız kombinasyon üretilmez. Rastgelelik tohumlanabilir (seed) olur ki aynı durum debug'da tekrarlanabilsin.
+
+### Başlangıç ayar değerleri (`tuning.js`, sonra oynayarak ayarlanır)
+| Ayar | Değer |
+|---|---|
+| Şerit geçiş süresi | 0,15 sn |
+| Zıplama süresi | 0,65 sn |
+| Kayma süresi | 0,65 sn |
+| Hız artışı | her 500 m'de %5, en fazla başlangıcın 2,2 katı |
+| Bölge uzunluğu | ~800 m |
+| Çay kalkanı | 15 sn veya 1 çarpma (hangisi önce biterse) |
+| AnkaraKart mıknatıs | 10 sn |
+| Hitit Güneşi roketi | 5 sn + inişte 1 sn dokunulmazlık |
+
+### Engeller ve nasıl geçildikleri
+| Engel | Nasıl geçilir |
+|---|---|
+| EGO otobüsü (duran veya karşıdan gelen) | Şerit değiştir ya da zıplayıp **üstüne çık**. Üstünde koşulur, üstteki toplanabilirler alınır, sonunda yere inilir. Ön yüzüne zıplamadan çarpmak oyunu bitirir. |
+| Ankaray vagonu | Uzun ve yüksektir, zıplanarak aşılmaz. Şerit değiştir ya da önündeki rampadan üstüne çık. |
+| Yokuş rampası | Engel değil, üstüne koşulur. Oyuncuyu otobüs/vagon üstü yüksekliğine taşır. |
+| Kuğulu Park kuğusu | Alçak engel, zıpla. |
+| İnşaat bariyeri (alçak) | Zıpla. |
+| İnşaat bariyeri (yüksek, üstten geçilen tabela) | Kay. |
+| Dolmuş kalabalığı | Bütün şeridi kapatır, şerit değiştir. |
+| Ayaz rüzgârı | Ölümcül değil. Yolu kaplayan buz gibi rüzgâr alanı (savrulan kar çizgileriyle gösterilir); içindeyken 2 sn şerit geçişi yavaşlar. Çay kalkanı varsa etkilemez. |
+
+### Power-up'lar
+- **Çay:** kalkan, yukarıdaki süre/çarpma kuralıyla. Ayaza karşı ısıtan şey olduğu için karakterin etrafında sıcak turuncu bir hale olarak görünür.
+- **AnkaraKart:** mıknatıs, yakındaki toplanabilirleri çeker.
+- **Hitit Güneşi:** 5 sn roket. Oyuncu engellerin üstünde uçar, havadaki toplanabilir dizisini toplar, süre çubuğu gösterilir, inişte kısa dokunulmazlık olur.
+
+## Ekran Akışı
+Menü → (Karakter seçici) → Oyun ⇄ Duraklat → Bitiş ekranı → Tekrar oyna / Menü.
+- **Bitiş ekranı:** rastgele bitiş mesajı, skor, en yüksek skor (yeni rekorsa vurgulu), bu oyunda toplanan, toplam puan, yeni açılan karakter varsa duyurusu, sponsor alanı, "Tekrar Koş" ve "Menü" butonları.
+- **HUD:** üst solda koyu yarı saydam kapsüller (toplanabilir sayısı, mesafe, aktif power-up + süre çubuğu). Sağ üstte duraklat ve ses butonu. Dokunma hedefleri en az 48×48 px.
+
+## İçerik ve Mizah Kuralları
+- Siyaset, parti, belediye eleştirisi, hakaret ve kalıp yargı **YOK**.
+- Mizah şehrin doğal komikliklerinden gelir: ayaz ve soğuk, yokuşlar, kuruluk, kalabalık otobüs, "Orta açılın!", ODTÜ/Bilkent şakaları, Kızılay'da buluşma meselesi.
+- **Anıtkabir bölgesi saygılı ve sade olmalı:**
+  - Oyuncu Anıtkabir'e giden cadde/park yolunda koşar; Anıtkabir yalnızca arka planda görünür. Anıt alanının içinde (ör. Aslanlı Yol) koşulmaz.
+  - Mizahi engel, mizahi replik ve **reklam yok**. Sadece sade, nötr engeller (alçak çit, taş bariyer) kullanılır.
+  - Bu bölgede çarpılırsa bitiş mesajı mizahi değil, sade bir kapanış metnidir.
+- **Replikler:** alt ortada altyazı stili (beyaz yazı, vurgulanan kelime sarı). Olay anahtarlarına bağlıdır: `start`, `zoneEnter`, `powerup`, `nearMiss`, `busTop`, `newRecord`, `idle`. Her olayda rastgele seçilir, aynı replik arka arkaya gelmez, iki replik arasında en az 4 sn olur. En az 40 replik, en az 10 bitiş mesajı. Bitiş mesajlarının bir kısmı ayaz temalı olur (ör. "Ayaz çarptı, çay iç gel.").
+- **Başlangıç ekranı metni:** üstte "ANKARA · KIZILAY", büyük serif başlık "Ankara *Ayazı*" (ikinci kelime italik), altında "ANKARA! KENDİ OYUNUNU OYNAMAYA HAZIR MISIN?". Arkada hafif kar yağar, başlık harflerinde ince kırağı efekti olabilir (performansı düşürmeyecek kadar sade).
+
+## Reklam Sistemi
+- **Slotlar:** yol kenarı tabela, bina cephesi, otobüs gövdesi, dev pano, bitiş ekranı sponsor alanı.
+- Veri `assets/ads/ads.json` dosyasından okunur. Alanlar: `id`, `zone`, `type` (`tabela` | `bina` | `otobus` | `pano` | `sponsor`), `text` veya `image`, isteğe bağlı `link`, `start`, `end` (ISO tarih, `YYYY-MM-DD`).
+- Metin en fazla 40 karakter; uzunsa kısaltılır, taşmaz.
+- Aktif kayıt yoksa varsayılan metin: **"Buraya reklam verebilirsiniz"**.
+- **Anıtkabir bölgesinde hiçbir reklam slotu yoktur**, `ads.json`'da o bölgeye kayıt olsa bile gösterilmez.
+- `link` yalnızca bitiş ekranı ve duraklat ekranında tıklanabilir; oyun sırasında kaydırma hareketi yanlışlıkla reklam açmamalı. Linkler yeni sekmede `rel="noopener"` ile açılır.
+- Gösterim sayısı şimdilik sadece console + localStorage'a yazılır. Gerçek sayaç ve ödeme sistemi bu aşamada kapsam dışı.
+
+## Görsel Stil
+- **Kış akşamı paleti:** gökyüzü lacivertten mora ve ufukta soluk pembe-turuncuya geçen soğuk alacakaranlık; krem bina cepheleri mavimsi gölgeli; koyu gri asfalt, kenarlarında karla kaplı kaldırım; uzakta soğuk mavi sis.
+- **Sıcak vurgu:** sokak lambaları, vitrinler, çay ve toplanabilirler sıcak turuncu-sarı tonlardadır. Böylece soğuk arka planın önünde toplanabilirler ve power-up'lar hemen fark edilir.
+- **Ayaz efektleri:** hafif kar taneleri (nesne havuzundan, Düşük kalitede azaltılır veya kapanır), karakterin ağzından ara sıra çıkan buhar, otobüs camlarında buğu. Ağır parçacık sistemi veya blur kullanılmaz.
+- **Karakterler:** dört karakter de kışa uygun çizilir: atkı ve/veya bere. Bu bir görünüş detayıdır, ayrı bir özellik değildir.
+- Fontlar: başlık Playfair Display (serif), gövde Nunito. Türkçe karakterler (ç, ğ, ı, ö, ş, ü, İ) her yerde doğru görünmeli; büyük harfe çevirirken `toLocaleUpperCase('tr-TR')` kullanılır (i → İ).
+- **Bölge arka planları:** ufuk çizgisinin üstündeki gökyüzü/siluet katmanıdır, yol bunun önüne çizilir. `assets/backgrounds/` içinden okunur; önerilen biçim 9:16 webp, 720×1280, dosya başına ≤250 KB. Sadece o anki ve sıradaki bölgenin görseli yüklenir. Dosya yoksa kodla çizilen varsayılan arka plan (gökyüzü gradient, bina silüetleri, uzak siluet) gösterilir. Dosya adları `zones.js` içinde tanımlı ve README'de tablo olarak listelidir.
+- Gerçek kurum logoları ve kurumsal görsel kimlikler (EGO, AnkaraKart, Ankaray vb.) birebir kopyalanmaz; araçlar ve kart kodla, stilize çizilir.
+
+## Kod Stili
+- Modern ES modules, `const`/`let`, anlaşılır isimler. Değişken ve fonksiyon adları İngilizce, kullanıcıya görünen tüm metinler Türkçe ve config/lines dosyalarında.
+- Yorumlar Türkçe yazılır. "Neden" sorusunu yanıtlayan yorumlar yaz, "ne yaptığını" tekrar eden yorum yazma.
+- Küçük, tek işi yapan fonksiyonlar. Bir dosya ~300 satırı geçiyorsa böl.
+- Oyun döngüsünde `requestAnimationFrame` ve delta-time kullan, delta en fazla 1/30 sn ile sınırlanır (sekme dönüşünde ışınlanma olmasın). Sabit kare süresine güvenme.
+- Bağımlılık eklemeden önce gerekli mi diye düşün. Gerekmedikçe ekleme.
+
+## Çalışma Şekli
+Bu proje aşama aşama ilerler. Bir aşamayı bitirmeden sonrakine geçme, her aşama sonunda kısa bir özet ver ve telefonda test edilecek şeyleri listele.
+
+1. **Aşama 1:** perspektif yol + seçilen karakter + şerit/zıplama/kayma + toplama + HUD + duraklat + `?debug=1`.
+2. **Aşama 2:** engeller (EGO üstüne çıkma ve rampa dahil) + adil spawner + çarpışma + bitiş ekranı + skor/rekor kaydı.
+3. **Aşama 3:** karakter seçici + açılma sistemi + power-up'lar (Hitit Güneşi roketi dahil).
+4. **Aşama 4:** bölgeler ve geçişler + tur döngüsü + arka plan görsel slotları + replikler + sesler + kalite ayarı.
+5. **Aşama 5:** reklam sistemi (`ads.json`) + PWA (yerel fontlar, ikonlar, çevrimdışı) + README.
+6. **Aşama 6:** Capacitor ile Android/iOS paketleme + uygulama ikonları ve açılış ekranı + `storage.js`'in kalıcı yerel depolamaya bağlanması + mağaza metinleri ve gizlilik politikası (Play Store / App Store).
+
+Kurallar:
+- Önce çalışan en küçük sürümü yap, sonra genişlet.
+- Her aşamanın sonunda oyun açılabilir ve oynanabilir durumda olmalı. Aşama sonunda anlamlı bir mesajla commit at; bozuk commit bırakma.
+- Büyük bir mimari değişiklik gerekiyorsa önce nedenini kısaca yaz, sonra yap.
+- Belirsiz bir tasarım kararı varsa makul bir varsayım yap, "Alınan Kararlar" bölümüne not düş ve devam et. Gereksiz soru sorma.
+
+## Test (Telefonda)
+- **Yerelde oynanış testi:** `npx serve .` (veya `python3 -m http.server`), sonra aynı Wi-Fi'den telefondan `http://<bilgisayar-ip>:<port>` ile aç.
+- **Önemli:** Service worker ve "ana ekrana ekle" yalnızca HTTPS'te (veya `localhost`'ta) çalışır. Yerel IP üzerinden HTTP ile açınca PWA test edilemez; bunun için GitHub Pages'e yükleyip oradan dene (veya HTTPS tüneli kullan). Geliştirme sırasında service worker eski dosyaları tutmasın diye yerelde SW kaydı yapılmaz ya da `?nosw=1` ile kapatılabilir.
+- Her aşamadan sonra kontrol et: dokunma tepkisi, kare hızı (takılma var mı), ses (ilk dokunuşta başlıyor mu), yatay modda uyarı, arka plana alıp geri dönme, Türkçe karakterler, çentikli ekranda HUD'un kesilmemesi. Hem iOS Safari hem Android Chrome'da.
+- **Yayın:** README'deki GitHub Pages adımlarını izle. Her sürümde `version.js`'teki sürümü artır; service worker cache adı buradan geldiği için eski sürüm temizlenir.
+
+## Yapma
+- Siyasi, kışkırtıcı veya kalıp yargı içeren içerik ekleme.
+- Anıtkabir bölümüne mizah veya reklam koyma.
+- Telif hakkı olan karakter, müzik veya görsel kullanma. Referans oyunların görselleri/varlıkları/adları kopyalanmaz, sadece mekanik fikri alınır. Arka plan fotoğrafı eklenecekse kendi çekimimiz veya ticari kullanıma izinli lisanslı olmalı.
+- Gerçek kurum logolarını veya kurumsal görsel kimliği birebir kopyalama.
+- Veriyi config dışına gömme.
+- Mobilde performansı düşüren ağır efekt/gölge/yüksek çözünürlük kullanma.
+- Dış CDN veya çevrimiçi kaynağa bağımlı olma.
+- İstenmeyen yeni özellik ekleme. Kapsam dışı olanlar: gerçek reklam sayacı, ödeme, uygulama içi satın alma, reklam ağları, çok oyunculu mod, sunucu, kullanıcı hesabı, devam etme/canlanma.
+
+## Alınan Kararlar
+_(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)_
+
+- Oyunun adı "Ankara Ayazı"; tema kış akşamı (soğuk palet + sıcak vurgular). Eski "Ankara Koşusu" adı kullanılmaz.
+
+- Render: Canvas 2D pseudo-3D; Three.js yok. Neden: düşük cihazlarda daha akıcı, bağımlılık yok, çevrimdışı önbellek küçük.
+- Oyun sonsuzdur; Anıtkabir yolundan sonra sade "Tur tamamlandı" geçişiyle Kızılay'a dönülür ve hız bir kademe artar.
+- "Toplam puan" = tüm oyunlarda toplanan toplanabilirlerin toplamı; karakter açma buna bakar.
+- "Yokuş rampası" engel değil, otobüs/vagon üstüne çıkış rampasıdır. "Ankara soğuğu" engeli, oyun adıyla karışmasın diye ölümcül olmayan "Ayaz rüzgârı" alanı olarak tanımlandı.
+- "Dev anıt" reklam slotu "dev pano" olarak yeniden adlandırıldı; Anıtkabir bölgesinde reklam yok.
+- Dağıtım: önce web (PWA), sonra aynı kod Capacitor ile sarılıp Play Store ve App Store'a çıkar (Aşama 6). Neden: tek kod tabanı, hızlı test, yeniden yazım yok. Bu yüzden baştan: tüm yollar göreli (`./`), tüm depolama `storage.js`'ten geçer, service worker yalnızca web'de kaydedilir, platforma özgü işler (titreşim, yön kilidi, link açma) tek bir `src/engine/platform.js` modülünde toplanır.
