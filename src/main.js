@@ -111,6 +111,7 @@ const characterSelect = createCharacterSelect(document.getElementById('select'),
     if (mode !== 'select') return;
     characterSelect.close();
     mode = 'start';
+    startGuardUntil = sceneTime + TUNING.menuTapGuard;
     showCharacterName();
     screens.showStart(true);
   },

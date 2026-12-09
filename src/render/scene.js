@@ -8,7 +8,7 @@ import { drawSnow } from './snow.js';
 import { drawHitboxes } from './debug-draw.js';
 import { CHARACTERS } from '../config/characters.js';
 import { isInvulnerable } from '../game/game.js';
-import { isRocket, rocketAltitude } from '../game/powerups.js';
+import { isRocket, rocketAltitude, effectOf } from '../game/powerups.js';
 
 const feet = { x: 0, y: 0, scale: 0 };
 const body = { x: 0, y: 0, scale: 0 };
@@ -94,10 +94,10 @@ function drawPlayer(ctx, cam, game, tuning) {
   project(cam, game.player.x, game.player.y, cam.playerZ, body);
   // Gölge oyuncunun altındaki yüzeye (yol ya da otobüs üstü) düşer.
   project(cam, game.player.x, game.player.grounded ? game.player.y : game.surfaceY ?? 0, cam.playerZ, feet);
-  const type = game.power.type;
-  fx.shield = type === 'tea';
-  fx.magnet = type === 'card';
-  fx.rocket = type === 'sun';
+  const effect = effectOf(game.power);
+  fx.shield = effect === 'shield';
+  fx.magnet = effect === 'magnet';
+  fx.rocket = effect === 'rocket';
   fx.invulnBlink = !fx.rocket && isInvulnerable(game);
   drawCharacter(ctx, game.characterId, body.x, feet.y, body.y, body.scale, game.player, game.time, tuning, fx);
 }

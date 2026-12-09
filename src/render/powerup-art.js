@@ -71,8 +71,10 @@ export function drawSunDisc(ctx, x, y, r, time) {
   ctx.stroke();
 }
 
+// Çizim etkiye göre seçilir: aynı etkili yeni bir kayıt da doğru görünür.
 export function drawPowerupArt(ctx, typeId, x, y, s, time) {
-  if (typeId === 'tea') drawTea(ctx, x, y, s, time);
-  else if (typeId === 'card') drawCardIcon(ctx, x, y, 0.55 * s);
-  else drawSunDisc(ctx, x, y, 0.3 * s, time);
+  const effect = POWERUP_TYPES[typeId]?.effect;
+  if (effect === 'shield') drawTea(ctx, x, y, s, time);
+  else if (effect === 'magnet') drawCardIcon(ctx, x, y, 0.55 * s);
+  else if (effect === 'rocket') drawSunDisc(ctx, x, y, 0.3 * s, time);
 }

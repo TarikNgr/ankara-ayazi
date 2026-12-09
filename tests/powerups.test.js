@@ -257,3 +257,28 @@ test('otomatik pilot roketle başlayınca da çarpmaz', () => {
     assert.equal(game.crashed, false, `seed ${seed} crashed at ${Math.round(game.distance)} m`);
   }
 });
+
+test('roket sırasında başka güç alınırsa roket biter, oyuncu havada kalmaz', () => {
+  const game = emptyGame();
+  activatePower(game, 'sun', TUNING);
+  run(game, 1);
+  activatePower(game, 'tea', TUNING);
+  run(game, 2);
+  assert.equal(game.power.type, 'tea');
+  assert.ok(game.player.grounded, `state=${game.player.state} y=${game.player.y}`);
+  assert.ok(game.player.y < 0.01);
+});
+
+test('etkiler id ile değil effect ile çalışır (yeni kalkan kaydı da korur)', async () => {
+  const { POWERUP_TYPES } = await import('../src/config/powerups.js');
+  POWERUP_TYPES.tea2 = { ...POWERUP_TYPES.tea, weight: 0 };
+  try {
+    const game = emptyGame();
+    placeObstacle(game.obstacles, 'crowd', 0, 10);
+    activatePower(game, 'tea2', TUNING);
+    run(game, 1);
+    assert.equal(game.crashed, false);
+  } finally {
+    delete POWERUP_TYPES.tea2;
+  }
+});

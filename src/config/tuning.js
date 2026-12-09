@@ -68,6 +68,7 @@ export const TUNING = {
     minGap: 400,
     maxGap: 600,
     itemHeight: 0.9,
+    minGapLength: 2, // bundan kısa sıra boşluğuna power-up konmaz
     shieldInvuln: 1, // kalkan kırılınca dokunulmazlık (sn)
     magnetRange: 14, // oyuncunun önünde çekilen mesafe (m)
     magnetPull: 12, // çekim oranı (1/sn): kalan farkın bu kesri saniyede kapanır

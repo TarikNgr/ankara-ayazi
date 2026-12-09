@@ -5,7 +5,7 @@ import { createCollectiblePool, collectAndCull } from './collectibles.js';
 import { createObstaclePool, updateObstacles, surfaceAt, checkCollisions, frostAt } from './obstacles.js';
 import {
   createPowerupPool, createPowerState, pickupPowerups, activatePower, updatePower,
-  isRocket, rocketAltitude, applyMagnet,
+  isRocket, rocketAltitude, applyMagnet, effectOf,
 } from './powerups.js';
 import { speedAt } from './world.js';
 
@@ -47,7 +47,7 @@ export function isInvulnerable(game) {
 
 function movePlayer(game, dt, tuning) {
   const p = game.player;
-  const shielded = game.power.type === 'tea';
+  const shielded = effectOf(game.power) === 'shield';
   const laneScale = game.time < game.slowUntil && !shielded ? tuning.obstacles.frostSlowFactor : 1;
   game.surfaceY = surfaceAt(game.obstacles, p, game.distance, tuning);
   updatePlayer(p, dt, tuning, game.surfaceY, laneScale);
@@ -65,7 +65,7 @@ function resolveHit(game, hit, tuning) {
     return;
   }
   if (hit !== 'crash') return;
-  if (game.power.type === 'tea') {
+  if (effectOf(game.power) === 'shield') {
     game.obstacles.release(game.obstacles.lastCrash);
     game.power.type = null;
     game.power.timeLeft = 0;
@@ -80,7 +80,7 @@ function resolveHit(game, hit, tuning) {
 // Çay ayaza karşı ısıtır: kalkan varken yavaşlatma başlamaz.
 function updateFrost(game, tuning) {
   const inFrost = frostAt(game.obstacles, game.distance);
-  if (inFrost && !game.inFrost && game.power.type !== 'tea') {
+  if (inFrost && !game.inFrost && effectOf(game.power) !== 'shield') {
     game.slowUntil = game.time + tuning.obstacles.frostSlowDuration;
   }
   game.inFrost = inFrost;
@@ -103,7 +103,7 @@ export function updateGame(game, dt, tuning) {
 
   const picked = pickupPowerups(game.powerups, game.player, game.distance, tuning);
   if (picked) activatePower(game, picked, tuning);
-  if (game.power.type === 'card') applyMagnet(game.collectibles, game.player, game.distance, dt, tuning);
+  if (effectOf(game.power) === 'magnet') applyMagnet(game.collectibles, game.player, game.distance, dt, tuning);
 
   spawnAhead(game, tuning);
   game.collected += collectAndCull(game.collectibles, game.player, game.distance, tuning);

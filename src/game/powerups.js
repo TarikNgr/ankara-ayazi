@@ -28,7 +28,7 @@ function pickType(rng) {
 // sıradaki boşluk beklenir. skipLane: aynı boşluğa konan susam dizisinin şeridi.
 export function maybeSpawnPowerup(spawner, gapStart, gapEnd, occupiedUntil, skipLane, pool, rng, tuning) {
   const P = tuning.powerups;
-  if (spawner.nextPowerupDist > gapStart || gapEnd - gapStart < 2) return;
+  if (spawner.nextPowerupDist > gapStart || gapEnd - gapStart < P.minGapLength) return;
   const dist = (gapStart + gapEnd) / 2;
   const n = tuning.laneCount;
   const first = Math.floor(rng.next() * n);
@@ -70,10 +70,10 @@ export function pickupPowerups(pool, player, playerDist, tuning) {
 }
 
 // Uçuş boyunca, oyuncunun şeridinde gövde ortası hizasında bir dizi.
-function placeRocketItems(game, tuning) {
+function placeRocketItems(game, duration, tuning) {
   const P = tuning.powerups;
   const pool = game.collectibles;
-  const end = game.distance + game.speed * POWERUP_TYPES.sun.duration;
+  const end = game.distance + game.speed * duration;
   const y = P.rocketAltitude + tuning.collect.playerMidHeight;
   const lane = game.player.lane;
   for (let d = game.distance + P.rocketItemStart; d < end; d += P.rocketItemSpacing) {
@@ -87,9 +87,23 @@ function placeRocketItems(game, tuning) {
   }
 }
 
+// Etkin gücün etkisi ('shield' | 'magnet' | 'rocket' | null). Kod id'ye değil etkiye bakar:
+// yeni power-up = config kaydı + çizim.
+export function effectOf(power) {
+  return power.type === null ? null : POWERUP_TYPES[power.type].effect;
+}
+
+// Roket erken biterse (başka güç alındı) ya da süresi dolarsa: yerçekimine bırak, inişte dokunulmaz.
+function endRocket(game, tuning) {
+  game.player.state = 'jump';
+  game.player.vy = 0;
+  game.power.invulnUntil = game.time + tuning.powerups.rocketInvuln;
+}
+
 export function activatePower(game, typeId, tuning) {
   const def = POWERUP_TYPES[typeId];
   const s = game.power;
+  if (effectOf(s) === 'rocket' && def.effect !== 'rocket') endRocket(game, tuning);
   s.type = typeId;
   s.duration = def.duration;
   s.timeLeft = def.duration;
@@ -99,7 +113,7 @@ export function activatePower(game, typeId, tuning) {
     p.grounded = false;
     p.vy = 0;
     p.buffered = null;
-    placeRocketItems(game, tuning);
+    placeRocketItems(game, def.duration, tuning);
   }
 }
 
@@ -109,18 +123,13 @@ export function updatePower(game, dt, tuning) {
   if (!s.type) return;
   s.timeLeft -= dt;
   if (s.timeLeft > 0) return;
-  if (POWERUP_TYPES[s.type].effect === 'rocket') {
-    const p = game.player;
-    p.state = 'jump';
-    p.vy = 0;
-    s.invulnUntil = game.time + tuning.powerups.rocketInvuln;
-  }
+  if (effectOf(s) === 'rocket') endRocket(game, tuning);
   s.type = null;
   s.timeLeft = 0;
 }
 
 export function isRocket(power) {
-  return power.type !== null && POWERUP_TYPES[power.type].effect === 'rocket';
+  return effectOf(power) === 'rocket';
 }
 
 // Yükselme → seyir → altındaki yüzeye doğrusal iniş.
