@@ -16,6 +16,10 @@
       <div class="hud-left">
         <div class="capsule"><span class="dot"></span><span id="hud-collected">0</span></div>
         <div class="capsule"><span id="hud-distance">0</span> <span data-text="distanceUnit"></span></div>
+        <div id="hud-power" class="capsule power hidden">
+          <span id="hud-power-name"></span>
+          <span class="power-bar"><span id="hud-power-fill"></span></span>
+        </div>
       </div>
       <div class="hud-right">
         <button id="btn-sound" class="hud-btn" type="button"></button>
@@ -27,8 +31,19 @@
       <p class="kicker" data-text="startKicker"></p>
       <h1 class="title"><span data-text="titleMain"></span> <em data-text="titleItalic"></em></h1>
       <p class="tagline" data-text="startTagline"></p>
+      <button id="btn-character" class="character-btn" type="button">
+        <span class="character-btn-label" data-text="characterButton"></span>
+        <span id="character-name"></span>
+      </button>
       <p class="tap" data-text="tapToStart"></p>
       <p class="version" id="version"></p>
+    </div>
+
+    <div id="select" class="overlay screen-dim hidden">
+      <h2 class="screen-title" data-text="selectTitle"></h2>
+      <p class="select-total"><span data-text="endTotal"></span>: <strong id="select-total"></strong></p>
+      <div id="select-grid" class="select-grid"></div>
+      <button id="btn-select-done" class="big-btn" type="button" data-text="selectDone"></button>
     </div>
 
     <div id="pause" class="overlay screen-dim hidden">

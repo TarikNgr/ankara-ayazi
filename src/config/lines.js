@@ -30,6 +30,7 @@ export const UI_TEXT = {
   selectDone: 'Tamam',
   lockedSuffix: ' puanda açılır',
   selectedLabel: 'Seçili',
+  lockIcon: '🔒',
 };
 
 // Çarpınca rastgele gösterilir; ard arda aynısı gelmez. Mizah şehrin kendisinden gelir.
