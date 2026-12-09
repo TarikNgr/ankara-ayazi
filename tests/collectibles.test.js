@@ -7,7 +7,7 @@ import { TUNING } from '../src/config/tuning.js';
 function poolWith(lane, dist, y = TUNING.collect.itemHeight) {
   const pool = createCollectiblePool(4);
   const item = pool.acquire();
-  item.lane = lane; item.dist = dist; item.y = y;
+  item.lane = lane; item.x = lane * TUNING.laneWidth; item.dist = dist; item.y = y;
   return { pool, item };
 }
 

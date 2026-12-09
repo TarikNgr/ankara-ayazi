@@ -3,6 +3,10 @@ import { createPlayer, updatePlayer, revertLane } from './player.js';
 import { createSpawner, updateSpawner } from './spawner.js';
 import { createCollectiblePool, collectAndCull } from './collectibles.js';
 import { createObstaclePool, updateObstacles, surfaceAt, checkCollisions, frostAt } from './obstacles.js';
+import {
+  createPowerupPool, createPowerState, pickupPowerups, activatePower, updatePower,
+  isRocket, rocketAltitude, applyMagnet,
+} from './powerups.js';
 import { speedAt } from './world.js';
 
 // Tek bir koşunun durumu. DOM'a dokunmaz: Node'da test edilebilir ve debug'da tohumla tekrarlanabilir.
@@ -15,6 +19,8 @@ export function createGame(seed, characterId, tuning) {
     spawner: createSpawner(tuning),
     collectibles: createCollectiblePool(tuning.collect.poolSize),
     obstacles: createObstaclePool(tuning.obstacles.poolSize),
+    powerups: createPowerupPool(tuning.powerups.poolSize),
+    power: createPowerState(),
     pools: null,
     distance: 0,
     prevDistance: 0,
@@ -26,38 +32,79 @@ export function createGame(seed, characterId, tuning) {
     surfaceY: 0,
     inFrost: false,
   };
-  game.pools = { collectibles: game.collectibles, obstacles: game.obstacles };
-  updateSpawner(game.spawner, 0, game.speed, game.pools, game.rng, tuning);
+  game.pools = { collectibles: game.collectibles, obstacles: game.obstacles, powerups: game.powerups };
+  spawnAhead(game, tuning);
   return game;
+}
+
+export function spawnAhead(game, tuning) {
+  updateSpawner(game.spawner, game.distance, game.speed, game.pools, game.rng, tuning);
+}
+
+export function isInvulnerable(game) {
+  return game.time < game.power.invulnUntil || isRocket(game.power);
+}
+
+function movePlayer(game, dt, tuning) {
+  const p = game.player;
+  const shielded = game.power.type === 'tea';
+  const laneScale = game.time < game.slowUntil && !shielded ? tuning.obstacles.frostSlowFactor : 1;
+  game.surfaceY = surfaceAt(game.obstacles, p, game.distance, tuning);
+  updatePlayer(p, dt, tuning, game.surfaceY, laneScale);
+  if (isRocket(game.power)) {
+    // İniş hedefi: altındaki en yüksek yüzey (yol ya da otobüs/vagon üstü), basamak sınırı olmadan.
+    const under = surfaceAt(game.obstacles, p, game.distance, tuning, Infinity);
+    p.y = rocketAltitude(game.power, tuning, under);
+  }
+}
+
+// Çarpma sonucu güce göre süzülür: dokunulmazken yok sayılır, çay kalkanı bir çarpmayı yutar.
+function resolveHit(game, hit, tuning) {
+  if (hit === 'scrape') {
+    revertLane(game.player);
+    return;
+  }
+  if (hit !== 'crash') return;
+  if (game.power.type === 'tea') {
+    game.obstacles.release(game.obstacles.lastCrash);
+    game.power.type = null;
+    game.power.timeLeft = 0;
+    game.power.invulnUntil = game.time + tuning.powerups.shieldInvuln;
+    return;
+  }
+  game.crashed = true;
+  game.player.state = 'crash';
+}
+
+// Yavaşlatma alana girişte bir kez başlar; spawner aralıkları bu varsayımla hesaplar.
+// Çay ayaza karşı ısıtır: kalkan varken yavaşlatma başlamaz.
+function updateFrost(game, tuning) {
+  const inFrost = frostAt(game.obstacles, game.distance);
+  if (inFrost && !game.inFrost && game.power.type !== 'tea') {
+    game.slowUntil = game.time + tuning.obstacles.frostSlowDuration;
+  }
+  game.inFrost = inFrost;
 }
 
 export function updateGame(game, dt, tuning) {
   if (game.crashed) return;
-  const O = tuning.obstacles;
   game.time += dt;
   game.speed = speedAt(game.distance, tuning);
   game.prevDistance = game.distance;
   game.distance += game.speed * dt;
   updateObstacles(game.obstacles, game.distance, dt, tuning);
+  updatePower(game, dt, tuning);
+  movePlayer(game, dt, tuning);
 
-  const surfaceY = surfaceAt(game.obstacles, game.player, game.distance, tuning);
-  game.surfaceY = surfaceY;
-  const laneScale = game.time < game.slowUntil ? O.frostSlowFactor : 1;
-  updatePlayer(game.player, dt, tuning, surfaceY, laneScale);
+  const hit = checkCollisions(game.obstacles, game.player, game.distance, game.prevDistance, tuning, isInvulnerable(game));
+  resolveHit(game, hit, tuning);
+  if (game.crashed) return;
+  updateFrost(game, tuning);
 
-  const hit = checkCollisions(game.obstacles, game.player, game.distance, game.prevDistance, tuning);
-  if (hit === 'crash') {
-    game.crashed = true;
-    game.player.state = 'crash';
-    return;
-  }
-  if (hit === 'scrape') revertLane(game.player);
-  // Yavaşlatma alana girişte bir kez başlar; spawner aralıkları bu varsayımla hesaplar
-  // (çay kalkanı muafiyeti Aşama 3'te).
-  const inFrost = frostAt(game.obstacles, game.distance);
-  if (inFrost && !game.inFrost) game.slowUntil = game.time + O.frostSlowDuration;
-  game.inFrost = inFrost;
+  const picked = pickupPowerups(game.powerups, game.player, game.distance, tuning);
+  if (picked) activatePower(game, picked, tuning);
+  if (game.power.type === 'card') applyMagnet(game.collectibles, game.player, game.distance, dt, tuning);
 
-  updateSpawner(game.spawner, game.distance, game.speed, game.pools, game.rng, tuning);
+  spawnAhead(game, tuning);
   game.collected += collectAndCull(game.collectibles, game.player, game.distance, tuning);
 }

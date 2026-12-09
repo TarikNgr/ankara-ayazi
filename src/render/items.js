@@ -5,7 +5,7 @@ const TAU = Math.PI * 2;
 
 export function drawItem(ctx, cam, item, playerDist, time, tuning) {
   const z = item.dist - playerDist + cam.playerZ;
-  if (!project(cam, item.lane * tuning.laneWidth, item.y, z, p)) return;
+  if (!project(cam, item.x, item.y, z, p)) return;
   const s = p.scale;
   const tilt = Math.sin(time * 4 + item.dist) * 0.5;
   ctx.fillStyle = tuning.colors.lampGlow;

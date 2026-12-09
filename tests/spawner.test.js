@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createSpawner, updateSpawner } from '../src/game/spawner.js';
 import { createCollectiblePool } from '../src/game/collectibles.js';
 import { createObstaclePool } from '../src/game/obstacles.js';
+import { createPowerupPool } from '../src/game/powerups.js';
 import { createRng } from '../src/engine/rng.js';
 import { TUNING } from '../src/config/tuning.js';
 
@@ -11,6 +12,7 @@ function build(seed, upTo = 0) {
   const pools = {
     collectibles: createCollectiblePool(TUNING.collect.poolSize),
     obstacles: createObstaclePool(TUNING.obstacles.poolSize),
+    powerups: createPowerupPool(TUNING.powerups.poolSize),
   };
   const spawner = createSpawner(TUNING);
   updateSpawner(spawner, upTo, TUNING.baseSpeed, pools, rng, TUNING);

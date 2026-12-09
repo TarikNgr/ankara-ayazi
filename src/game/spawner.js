@@ -1,23 +1,26 @@
 import { createRowState, createRowOut, planNextRow } from './rows.js';
 import { placeObstacle } from './obstacles.js';
+import { maybeSpawnPowerup } from './powerups.js';
 
 // Engeller adil sıra planlayıcıdan (rows.js) gelir; susamlar sıraların arasındaki boşluğa
 // ve otobüs/vagon üstüne konur, böylece hiçbir susam bir engelin içine düşmez.
 
 export function createSpawner(tuning) {
-  return { rows: createRowState(tuning), rowOut: createRowOut() };
+  return { rows: createRowState(tuning), rowOut: createRowOut(), nextPowerupDist: tuning.powerups.firstAt };
 }
 
-function place(pool, lane, dist, y) {
+function place(pool, lane, dist, y, tuning) {
   const item = pool.acquire();
   if (!item) return; // Havuz doluysa desenin kalanı atlanır; oynanışı bozmaz.
   item.lane = lane;
+  item.x = lane * tuning.laneWidth;
+  item.pulled = false;
   item.dist = dist;
   item.y = y;
 }
 
 function spawnLine(pool, lane, start, count, y, tuning) {
-  for (let i = 0; i < count; i++) place(pool, lane, start + i * tuning.spawn.line.spacing, y);
+  for (let i = 0; i < count; i++) place(pool, lane, start + i * tuning.spawn.line.spacing, y, tuning);
 }
 
 // Yay uzunluğu o anki hızda bir zıplamanın kat ettiği mesafedir: tek zıplamayla toplanabilsin.
@@ -26,7 +29,7 @@ function spawnArc(pool, lane, start, length, tuning) {
   const peak = tuning.jumpHeight * arc.peakRatio;
   for (let i = 0; i < arc.count; i++) {
     const t = i / (arc.count - 1);
-    place(pool, lane, start + t * length, tuning.collect.itemHeight + peak * 4 * t * (1 - t));
+    place(pool, lane, start + t * length, tuning.collect.itemHeight + peak * 4 * t * (1 - t), tuning);
   }
 }
 
@@ -37,24 +40,24 @@ function spawnPlatformSusam(pool, entry, rng, tuning, kind) {
   spawnLine(pool, entry.lane, entry.dist + 1, count, entry.height + tuning.collect.itemHeight, tuning);
 }
 
-function spawnGapSusam(spawner, speed, pool, rng, tuning) {
-  const out = spawner.rowOut;
+// Konulan dizinin şerit indeksini döner (-1: konmadı); power-up aynı şeride düşmesin.
+function spawnGapSusam(spawner, speed, pool, rng, tuning, start, end) {
   const rows = spawner.rows;
-  const start = out.dist + out.span + 2;
-  const end = rows.nextDist - 2;
   const n = tuning.laneCount;
   const i = Math.floor(rng.next() * n);
-  if (rows.occupiedUntil[i] > start) return; // karşıdan gelen otobüsün şeridine susam konmaz
+  if (rows.occupiedUntil[i] > start) return -1; // karşıdan gelen otobüsün şeridine susam konmaz
   const lane = i - (n - 1) / 2;
   const s = tuning.spawn;
   const arcLength = speed * tuning.jumpDuration;
   const wantsArc = rng.next() * (s.line.weight + s.arc.weight) >= s.line.weight;
   if (wantsArc && arcLength <= end - start) {
     spawnArc(pool, lane, start, arcLength, tuning);
-    return;
+    return i;
   }
   const count = Math.min(s.line.count, Math.floor((end - start) / s.line.spacing) + 1);
-  if (count >= 2) spawnLine(pool, lane, start, count, tuning.collect.itemHeight, tuning);
+  if (count < 2) return -1;
+  spawnLine(pool, lane, start, count, tuning.collect.itemHeight, tuning);
+  return i;
 }
 
 export function updateSpawner(spawner, playerDist, speed, pools, rng, tuning) {
@@ -66,6 +69,9 @@ export function updateSpawner(spawner, playerDist, speed, pools, rng, tuning) {
       const o = placeObstacle(pools.obstacles, e.typeId, e.lane, e.dist, e.height);
       if (o) spawnPlatformSusam(pools.collectibles, e, rng, tuning, o.kind);
     }
-    spawnGapSusam(spawner, speed, pools.collectibles, rng, tuning);
+    const start = out.dist + out.span + 2;
+    const end = spawner.rows.nextDist - 2;
+    const susamLane = spawnGapSusam(spawner, speed, pools.collectibles, rng, tuning, start, end);
+    maybeSpawnPowerup(spawner, start, end, spawner.rows.occupiedUntil, susamLane, pools.powerups, rng, tuning);
   }
 }

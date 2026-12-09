@@ -24,7 +24,7 @@ export const TUNING = {
   // focal/playerZ ≈ 0.15 × ekran genişliği: 3 şerit dar telefon ekranına sığar, karakter yeterince büyük kalır.
   camera: { height: 5, playerZ: 5, focalFactor: 0.75, horizonRatio: 0.34, nearZ: 0.5, drawDistance: 150 },
 
-  collect: { radiusX: 0.9, radiusZ: 1.0, radiusY: 0.9, playerMidHeight: 0.7, itemHeight: 0.6, poolSize: 80 },
+  collect: { radiusX: 0.9, radiusZ: 1.0, radiusY: 0.9, playerMidHeight: 0.7, itemHeight: 0.6, poolSize: 120 },
 
   spawn: {
     aheadDistance: 140,

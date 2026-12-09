@@ -5,7 +5,7 @@ import { OBSTACLE_TYPES } from '../config/obstacles.js';
 export function createObstaclePool(size) {
   return createPool(() => ({
     active: false, typeId: '', kind: '', lane: 0, dist: 0, length: 0, height: 0, bottom: 0, width: 0,
-    speed: 0, moving: false, prevOverlapX: false, prevOverlapZ: false, scraping: false,
+    speed: 0, moving: false, prevOverlapX: false, prevOverlapZ: false, scraping: false, exempt: false,
   }), size);
 }
 
@@ -27,6 +27,7 @@ export function placeObstacle(pool, typeId, lane, dist, height) {
   o.prevOverlapX = false;
   o.prevOverlapZ = false;
   o.scraping = false;
+  o.exempt = false;
   return o;
 }
 
@@ -56,10 +57,10 @@ function isSurfaceKind(kind) {
 }
 
 // Oyuncunun altındaki en yüksek zemin. Yalnızca adımla çıkılabilecek (stepTolerance) yüzeyler sayılır;
-// daha yükseği zemin değil, çarpışma konusudur.
-export function surfaceAt(pool, player, playerDist, tuning) {
+// daha yükseği zemin değil, çarpışma konusudur. maxY verilirse (roket inişi) sınır odur.
+export function surfaceAt(pool, player, playerDist, tuning, maxY = player.y + tuning.obstacles.stepTolerance) {
   const items = pool.items;
-  const limit = player.y + tuning.obstacles.stepTolerance;
+  const limit = maxY;
   let best = 0;
   for (let i = 0; i < items.length; i++) {
     const o = items[i];
@@ -98,7 +99,7 @@ const CRASH = 2;
 // dikey (ikisi de zaten vardı) → alçak/yüksek engelde çarpma, yüzeyde konma.
 function classify(o, overlapX, overlapZ, overlapY) {
   if (!(overlapX && overlapZ && overlapY)) return NONE;
-  if (o.scraping) return NONE;
+  if (o.scraping || o.exempt) return NONE;
   if (!o.prevOverlapZ) return CRASH;
   if (!o.prevOverlapX) return SCRAPE;
   return isSurfaceKind(o.kind) ? NONE : CRASH;
@@ -106,7 +107,11 @@ function classify(o, overlapX, overlapZ, overlapY) {
 
 // prevPlayerDist: önceki karedeki mesafe. Z aralığı oradan süpürülür ki yüksek hızda
 // ince engelin "içinden atlanmasın".
-export function checkCollisions(pool, player, playerDist, prevPlayerDist, tuning) {
+// invulnerable: çarpma yerine engel "muaf" işaretlenir; muafiyet oyuncu engelden ayrılana kadar
+// sürer, böylece dokunulmazlık biterken içinde kalınan engel sonradan çarpma üretmez.
+// Çarpma olursa çarpılan engel pool.lastCrash'te durur (çay kalkanı onu yoldan kaldırır).
+export function checkCollisions(pool, player, playerDist, prevPlayerDist, tuning, invulnerable = false) {
+  pool.lastCrash = null;
   const items = pool.items;
   const halfW = tuning.player.width / 2;
   const halfD = tuning.player.depth / 2;
@@ -119,8 +124,14 @@ export function checkCollisions(pool, player, playerDist, prevPlayerDist, tuning
     const overlapX = Math.abs(o.lane * tuning.laneWidth - player.x) < o.width / 2 + halfW;
     const overlapZ = zMax > o.dist && zMin < o.dist + o.length;
     const overlapY = overlapsY(o, player, playerDist, tuning);
-    const r = classify(o, overlapX, overlapZ, overlapY);
+    let r = classify(o, overlapX, overlapZ, overlapY);
+    if (r === CRASH && invulnerable) {
+      o.exempt = true;
+      r = NONE;
+    }
+    if (r === CRASH) pool.lastCrash = o;
     if (r === SCRAPE) o.scraping = true;
+    if (!overlapX || !overlapZ) o.exempt = false;
     // Geri itilirken oyuncu bir süre daha yana değer; bu süre boyunca tekrar sürtünme sayılmaz.
     if (!overlapX) o.scraping = false;
     o.prevOverlapX = overlapX;
