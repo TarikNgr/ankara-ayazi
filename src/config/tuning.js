@@ -22,6 +22,8 @@ export const TUNING = {
   // Bölge uzunluğu (m); bir tur = bölge sayısı × bu. Her tur taban hız bu oranda artar.
   zoneLength: 800,
   roundSpeedBonus: 0.1,
+  zoneFadeDuration: 1, // bölge arka planı geçişi (sn)
+  backgroundPath: './assets/backgrounds/',
   maxSpeedMultiplier: 2.2,
 
   // focal/playerZ ≈ 0.15 × ekran genişliği: 3 şerit dar telefon ekranına sığar, karakter yeterince büyük kalır.
@@ -97,10 +99,6 @@ export const TUNING = {
   defaultSeed: 1923,
 
   colors: {
-    skyTop: '#151a3a',
-    skyMid: '#3b2f63',
-    skyHorizon: '#e7a08a',
-    fog: '#8fa6c8',
     asphalt: '#3a3d44',
     stripe: '#d9dde6',
     sidewalk: '#e8eef7',
@@ -108,8 +106,9 @@ export const TUNING = {
     lamp: '#ffcf7a',
     lampPost: '#1d2033',
     lampGlow: 'rgba(255,200,120,0.2)',
-    silhouette: '#2a2850',
-    window: '#ffc56b',
+    // Gökyüzü/siluet/sis tonları bölgeye göre config/zones.js'te.
+    star: 'rgba(255,255,255,0.7)',
+    fogClear: 'rgba(143,166,200,0)',
     ground: '#7f8db0',
     groundNear: '#cdd7ea',
   },

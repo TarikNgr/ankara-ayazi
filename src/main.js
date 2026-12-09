@@ -14,7 +14,7 @@ import { createGame, updateGame } from './game/game.js';
 import { queueAction } from './game/player.js';
 import { computeScore, applyRunResult, pickEndMessage, normalizeSave } from './game/results.js';
 import { setupCanvas, resizeCanvas } from './render/canvas.js';
-import { buildBackground } from './render/background.js';
+import { createBackdrops } from './render/backdrops.js';
 import { createSnow, resizeSnow, updateSnow } from './render/snow.js';
 import { drawScene } from './render/scene.js';
 import { drawCharacter } from './render/characters.js';
@@ -32,7 +32,8 @@ const app = document.getElementById('app');
 const view = {
   canvas: setupCanvas(document.getElementById('game'), TUNING.maxDpr),
   cam: createCamera(),
-  background: null,
+  backdrops: createBackdrops(TUNING.backgroundPath, TUNING.zoneFadeDuration),
+  quality: save.quality,
   snow: null,
 };
 const hud = createHud(document.getElementById('hud'), POWERUP_TYPES);
@@ -52,15 +53,16 @@ let game = newGame();
 function newGame() {
   // Normal oyunda her koşu farklı; ?seed=N ile aynı dizilim tekrar üretilir.
   const seed = flags.seed ?? Math.floor(Math.random() * 2 ** 31);
-  return createGame(seed, save.selectedCharacter, TUNING);
+  const start = flags.zone !== null ? flags.zone * TUNING.zoneLength : 0;
+  return createGame(seed, save.selectedCharacter, TUNING, start);
 }
 
 function layout() {
   resizeCanvas(view.canvas);
-  const { width, height, dpr } = view.canvas;
+  const { width, height } = view.canvas;
   resizeCamera(view.cam, width, height, TUNING.camera);
   // Siluet her yeniden çizimde aynı görünsün diye sabit tohum.
-  view.background = buildBackground(width, height, view.cam.horizonY, dpr, TUNING.colors, createRng(TUNING.defaultSeed));
+  view.backdrops.invalidate();
   if (view.snow) resizeSnow(view.snow, width, height);
   else view.snow = createSnow(TUNING.snow.count, width, height, createRng(TUNING.defaultSeed + 1));
   const landscape = isLandscape();

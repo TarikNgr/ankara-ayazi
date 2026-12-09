@@ -1,9 +1,14 @@
-// URL bayrakları: ?debug=1 (FPS, hitbox, klavye), ?seed=N (tekrarlanabilir dizilim).
+// URL bayrakları: ?debug=1 (FPS, hitbox, klavye), ?seed=N (tekrarlanabilir dizilim),
+// ?zone=N (yalnızca debug: koşu N. bölgenin başından başlar).
+function intParam(params, name) {
+  const text = params.get(name);
+  return text !== null && /^\d+$/.test(text) ? Number(text) : null;
+}
+
 export function getFlags(search) {
   const params = new URLSearchParams(search);
-  const seedText = params.get('seed');
-  const seed = seedText !== null && /^\d+$/.test(seedText) ? Number(seedText) : null;
-  return { debug: params.get('debug') === '1', seed };
+  const debug = params.get('debug') === '1';
+  return { debug, seed: intParam(params, 'seed'), zone: debug ? intParam(params, 'zone') : null };
 }
 
 export function createFpsMeter(el) {
