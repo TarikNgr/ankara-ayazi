@@ -47,6 +47,7 @@ export function updateGame(game, dt, tuning) {
   const hit = checkCollisions(game.obstacles, game.player, game.distance, game.prevDistance, tuning);
   if (hit === 'crash') {
     game.crashed = true;
+    game.player.state = 'crash';
     return;
   }
   if (hit === 'scrape') revertLane(game.player);

@@ -1,5 +1,6 @@
 import { TUNING } from './config/tuning.js';
-import { UI_TEXT } from './config/lines.js';
+import { UI_TEXT, END_MESSAGES } from './config/lines.js';
+import { CHARACTERS } from './config/characters.js';
 import { VERSION } from './version.js';
 import { getFlags, createFpsMeter } from './debug.js';
 import { createStorage, getBrowserBackend } from './engine/storage.js';
@@ -7,8 +8,10 @@ import { createRng } from './engine/rng.js';
 import { createCamera, resizeCamera } from './engine/projection.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
+import { vibrate } from './engine/platform.js';
 import { createGame, updateGame } from './game/game.js';
 import { queueAction } from './game/player.js';
+import { computeScore, applyRunResult, pickEndMessage } from './game/results.js';
 import { setupCanvas, resizeCanvas } from './render/canvas.js';
 import { buildBackground } from './render/background.js';
 import { createSnow, resizeSnow, updateSnow } from './render/snow.js';
@@ -16,10 +19,11 @@ import { drawScene } from './render/scene.js';
 import { createHud } from './ui/hud.js';
 import { createScreens, fillTexts } from './ui/screens.js';
 import { isLandscape } from './ui/orientation.js';
+import { createEndScreen } from './ui/end-screen.js';
 
 const flags = getFlags(location.search);
 const storage = createStorage(getBrowserBackend());
-const save = storage.load();
+let save = storage.load();
 
 const app = document.getElementById('app');
 const view = {
@@ -30,11 +34,14 @@ const view = {
 };
 const hud = createHud(document.getElementById('hud'));
 const screens = createScreens(app);
+const endScreen = createEndScreen(app, UI_TEXT);
 const fps = flags.debug ? createFpsMeter(document.getElementById('fps')) : null;
 
-// Durumlar: start → running ⇄ paused → countdown → running
+// Durumlar: start → running ⇄ paused → countdown → running → crashed → over → (running | start)
 let mode = 'start';
 let countdownLeft = 0;
+let crashLeft = 0;
+let lastMessage = -1;
 let sceneTime = 0;
 let game = newGame();
 
@@ -61,7 +68,46 @@ function startRun() {
   game = newGame();
   mode = 'running';
   screens.showStart(false);
+  endScreen.hide();
   hud.show(true);
+}
+
+function characterDef(id) {
+  return CHARACTERS.find((c) => c.id === id) ?? CHARACTERS[0];
+}
+
+// Sonuç yalnızca bir kez, "over"a geçerken hesaplanır ve kaydedilir.
+function finishRun() {
+  mode = 'over';
+  const score = computeScore(game.distance, game.collected, TUNING);
+  const result = applyRunResult(save, score, game.collected, CHARACTERS);
+  save = result.save;
+  storage.save(save);
+  lastMessage = pickEndMessage(END_MESSAGES, lastMessage, Math.random);
+  hud.show(false);
+  endScreen.show({
+    message: END_MESSAGES[lastMessage],
+    score,
+    best: save.bestScore,
+    isNewRecord: result.isNewRecord,
+    collected: game.collected,
+    collectibleName: characterDef(game.characterId).collectible,
+    total: save.totalPoints,
+    unlockedNames: result.newlyUnlocked.map((id) => characterDef(id).name),
+  });
+}
+
+function retry() {
+  if (mode !== 'over') return;
+  startRun();
+}
+
+function toMenu() {
+  if (mode !== 'over') return;
+  endScreen.hide();
+  game = newGame();
+  mode = 'start';
+  screens.showStart(true);
 }
 
 function pause() {
@@ -89,6 +135,16 @@ function tick(dt) {
   sceneTime += dt;
   if (mode === 'running') {
     updateGame(game, dt, TUNING);
+    if (game.crashed) {
+      mode = 'crashed';
+      crashLeft = TUNING.crashDelay;
+      vibrate(TUNING.crashVibrateMs);
+    }
+  } else if (mode === 'crashed') {
+    // Kısa donma: oyuncu neye çarptığını görsün, bitiş ekranı ani gelmesin.
+    game.time += dt;
+    crashLeft -= dt;
+    if (crashLeft <= 0) finishRun();
   } else if (mode === 'countdown') {
     countdownLeft -= dt;
     screens.setCountdown(Math.ceil(countdownLeft));
@@ -117,6 +173,8 @@ function bindUi() {
   document.getElementById('start').addEventListener('click', startRun);
   document.getElementById('btn-pause').addEventListener('click', pause);
   document.getElementById('btn-resume').addEventListener('click', resume);
+  document.getElementById('btn-retry').addEventListener('click', retry);
+  document.getElementById('btn-menu').addEventListener('click', toMenu);
   document.getElementById('btn-sound').addEventListener('click', () => {
     // Ses Aşama 4'te gelecek; tercih şimdiden saklanır.
     save.soundOn = !save.soundOn;

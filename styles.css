@@ -140,3 +140,51 @@ html, body {
   padding: 2px 6px;
   pointer-events: none;
 }
+
+/* Bitiş ekranı: koyu kart, skor büyük ve sıcak renkte; rekor rozeti sarı. */
+.end-card {
+  width: min(86%, 360px);
+  padding: 22px 20px 18px;
+  border-radius: 22px;
+  background: rgba(13, 16, 38, 0.82);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.end-message { margin: 0 0 14px; font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.25; }
+.end-score-label { margin: 0; font-size: 12px; letter-spacing: 0.25em; font-weight: 800; opacity: 0.7; }
+.end-score { margin: 2px 0 4px; font-size: 54px; font-weight: 800; color: var(--warm); font-variant-numeric: tabular-nums; line-height: 1.05; }
+.end-record {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--warm);
+  color: #2a1a05;
+  font-weight: 800;
+  font-size: 13px;
+}
+.end-stats { margin: 10px 0 0; display: grid; gap: 6px; }
+.end-stats div { display: flex; justify-content: space-between; font-size: 15px; }
+.end-stats dt { opacity: 0.75; }
+.end-stats dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.end-unlocked { margin: 12px 0 0; color: var(--warm); font-weight: 800; }
+.sponsor {
+  margin: 14px 0 16px;
+  padding: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.sponsor-label { font-size: 10px; letter-spacing: 0.2em; opacity: 0.55; }
+.end-buttons { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ghost-btn {
+  min-width: 140px;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 800 17px var(--sans);
+  opacity: 0.85;
+}

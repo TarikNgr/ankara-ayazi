@@ -106,6 +106,12 @@ function drawSimit(ctx, px, groundY, bodyY, s, player, time, tuning, def) {
   const legLen = def.size.legLength;
   drawShadow(ctx, px, groundY, s, player);
   ctx.save();
+  if (player.state === 'crash') {
+    // Çarpınca simit geriye devrilir.
+    ctx.translate(px, bodyY);
+    ctx.rotate(-0.5);
+    ctx.translate(-px, -bodyY);
+  }
   if (player.state === 'slide') {
     // Kayarken basık görünür: alçak engelin altından geçtiği anlaşılsın.
     ctx.translate(px, bodyY);
