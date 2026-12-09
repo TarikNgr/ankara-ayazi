@@ -1,6 +1,7 @@
 import { OBSTACLE_TYPES } from '../config/obstacles.js';
 import { drawBus, drawAnkaray } from './vehicles.js';
 import { drawRamp, drawSwan, drawBarrierLow, drawBarrierHigh, drawCrowd, drawFrost } from './props.js';
+import { drawFenceLow, drawStoneBarrier } from './calm-props.js';
 
 // Yeni engel tipi = config/obstacles.js'e kayıt + buraya bir çizici.
 const DRAWERS = {
@@ -12,6 +13,8 @@ const DRAWERS = {
   barrierLow: drawBarrierLow,
   barrierHigh: drawBarrierHigh,
   crowd: drawCrowd,
+  fenceLow: drawFenceLow,
+  stoneBarrier: drawStoneBarrier,
   frost: drawFrost,
 };
 

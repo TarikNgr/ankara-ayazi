@@ -19,6 +19,9 @@ export const TUNING = {
   baseSpeed: 14,
   speedStepDistance: 500,
   speedStepFactor: 1.05,
+  // Bölge uzunluğu (m); bir tur = bölge sayısı × bu. Her tur taban hız bu oranda artar.
+  zoneLength: 800,
+  roundSpeedBonus: 0.1,
   maxSpeedMultiplier: 2.2,
 
   // focal/playerZ ≈ 0.15 × ekran genişliği: 3 şerit dar telefon ekranına sığar, karakter yeterince büyük kalır.

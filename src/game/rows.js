@@ -1,16 +1,30 @@
 import { OBSTACLE_TYPES } from '../config/obstacles.js';
+import { ZONES } from '../config/zones.js';
+import { zoneIndexAt } from './zones.js';
 
 // Adil engel planlayıcı. Engeller "sıra" halinde gelir; her sırada en az bir geçilebilir şerit
 // kalır ve sıralar arası mesafe oyuncunun tepki + iki şerit değişimi süresine yeter (CLAUDE.md adalet kuralı).
 
-const TYPE_IDS = Object.keys(OBSTACLE_TYPES).filter((id) => {
-  const t = OBSTACLE_TYPES[id];
-  return t.weight > 0 && t.kind !== 'wind';
-});
 const FROST_ID = Object.keys(OBSTACLE_TYPES).find((id) => OBSTACLE_TYPES[id].kind === 'wind');
 const RAMP_ID = Object.keys(OBSTACLE_TYPES).find((id) => OBSTACLE_TYPES[id].kind === 'ramp');
-const TOTAL_WEIGHT = TYPE_IDS.reduce((s, id) => s + OBSTACLE_TYPES[id].weight, 0)
-  + (FROST_ID ? OBSTACLE_TYPES[FROST_ID].weight : 0);
+
+// Bölge başına tip/ağırlık tabloları modül yüklenirken bir kez kurulur: planlamada allocation yok.
+const ZONE_TABLES = ZONES.map((z) => {
+  const ids = [];
+  const weights = [];
+  let frost = 0;
+  for (const id of Object.keys(z.obstacleWeights)) {
+    const w = z.obstacleWeights[id];
+    if (w <= 0) continue;
+    if (OBSTACLE_TYPES[id].kind === 'wind') frost += w;
+    else {
+      ids.push(id);
+      weights.push(w);
+    }
+  }
+  const total = weights.reduce((s, w) => s + w, 0) + frost;
+  return { ids, weights, frost, total };
+});
 const MAX_ENTRIES = 6;
 
 export function createRowState(tuning) {
@@ -51,21 +65,27 @@ function pushEntry(out, typeId, lane, dist, length, height, blocking) {
   e.blocking = blocking;
 }
 
-function pickType(rng, allowLowHigh) {
+function isLowHigh(id) {
+  const k = OBSTACLE_TYPES[id].kind;
+  return k === 'low' || k === 'high';
+}
+
+// Seçilebilir tip kalmazsa null: o şerit boş kalır.
+function pickType(rng, allowLowHigh, table) {
   let total = 0;
-  for (let i = 0; i < TYPE_IDS.length; i++) {
-    const t = OBSTACLE_TYPES[TYPE_IDS[i]];
-    if (!allowLowHigh && (t.kind === 'low' || t.kind === 'high')) continue;
-    total += t.weight;
+  for (let i = 0; i < table.ids.length; i++) {
+    if (allowLowHigh || !isLowHigh(table.ids[i])) total += table.weights[i];
   }
+  if (total <= 0) return null;
   let r = rng.next() * total;
-  for (let i = 0; i < TYPE_IDS.length; i++) {
-    const t = OBSTACLE_TYPES[TYPE_IDS[i]];
-    if (!allowLowHigh && (t.kind === 'low' || t.kind === 'high')) continue;
-    r -= t.weight;
-    if (r < 0) return TYPE_IDS[i];
+  let last = null;
+  for (let i = 0; i < table.ids.length; i++) {
+    if (!allowLowHigh && isLowHigh(table.ids[i])) continue;
+    last = table.ids[i];
+    r -= table.weights[i];
+    if (r < 0) return last;
   }
-  return TYPE_IDS[TYPE_IDS.length - 1];
+  return last;
 }
 
 // Oyuncu alana girince frostSlowDuration boyunca yavaşlar; bu süre mesafeye çevrilip
@@ -78,7 +98,7 @@ function planFrost(state, out, R, speed, tuning) {
 }
 
 // Şerit seç, tip seç; hiç geçilebilir şerit kalmazsa engelleyicileri geri al.
-function choose(state, R, speed, rng, tuning) {
+function choose(state, R, speed, rng, tuning, table) {
   const n = tuning.laneCount;
   let available = 0;
   for (let i = 0; i < n; i++) {
@@ -97,8 +117,9 @@ function choose(state, R, speed, rng, tuning) {
   const k = 1 + Math.floor(rng.next() * Math.min(tuning.obstacles.maxPerRow, available));
   for (let c = 0; c < k; c++) {
     const i = state.lanes[c];
-    const id = pickType(rng, R >= state.lowClearFrom[i]);
+    const id = pickType(rng, R >= state.lowClearFrom[i], table);
     state.picks[i] = id;
+    if (id === null) continue;
     const chance = OBSTACLE_TYPES[id].rampChance ?? 0;
     state.ramps[i] = chance > 0 && rng.next() < chance;
   }
@@ -156,10 +177,11 @@ export function planNextRow(state, speed, rng, tuning, out) {
   out.count = 0;
   out.hasOncoming = false;
   out.oncomingSpeed = 0;
-  if (FROST_ID && rng.next() * TOTAL_WEIGHT < OBSTACLE_TYPES[FROST_ID].weight) {
+  const table = ZONE_TABLES[zoneIndexAt(R, tuning)];
+  if (FROST_ID && rng.next() * table.total < table.frost) {
     planFrost(state, out, R, speed, tuning);
   } else {
-    choose(state, R, speed, rng, tuning);
+    choose(state, R, speed, rng, tuning, table);
     commit(state, out, R, speed, tuning);
   }
 
