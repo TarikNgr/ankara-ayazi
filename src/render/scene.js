@@ -1,11 +1,14 @@
 import { project } from '../engine/projection.js';
 import { drawBackground } from './background.js';
 import { drawRoad, drawLamps } from './road.js';
-import { drawItem } from './items.js';
+import { drawItem, drawPowerupItem } from './items.js';
 import { drawObstacle } from './obstacles.js';
 import { drawCharacter } from './characters.js';
 import { drawSnow } from './snow.js';
 import { drawHitboxes } from './debug-draw.js';
+import { CHARACTERS } from '../config/characters.js';
+import { isInvulnerable } from '../game/game.js';
+import { isRocket, rocketAltitude } from '../game/powerups.js';
 
 const feet = { x: 0, y: 0, scale: 0 };
 const body = { x: 0, y: 0, scale: 0 };
@@ -13,6 +16,14 @@ const body = { x: 0, y: 0, scale: 0 };
 const OBSTACLE = 0;
 const ITEM = 1;
 const PLAYER = 2;
+const POWERUP = 3;
+
+// Karakter → toplanabilir türü; her karede arama yapılmasın diye bir kez kurulur.
+const COLLECTIBLE_OF = {};
+for (const c of CHARACTERS) COLLECTIBLE_OF[c.id] = c.collectibleId;
+
+// Güç efektleri: tek nesne her karede yeniden doldurulur.
+const fx = { shield: false, invulnBlink: false, rocket: false, magnet: false };
 
 // Engel, susam ve oyuncu tek listede uzaktan yakına sıralanır. Liste ve sarmalayıcılar bir kez
 // ayrılır; sıralama yerinde eklemeli sıralama (kareden kareye neredeyse sıralı, allocation yok).
@@ -20,7 +31,7 @@ let drawList = [];
 let count = 0;
 
 function ensureList(game) {
-  const size = game.obstacles.items.length + game.collectibles.items.length + 1;
+  const size = game.obstacles.items.length + game.collectibles.items.length + game.powerups.items.length + 1;
   if (drawList.length >= size) return;
   drawList = [];
   for (let i = 0; i < size; i++) drawList.push({ type: 0, ref: null, key: 0 });
@@ -57,6 +68,13 @@ function collect(game, cam, tuning) {
     const z = it.dist - game.distance + cam.playerZ;
     if (z <= far && z > cam.nearZ) push(ITEM, it, z);
   }
+  const pus = game.powerups.items;
+  for (let i = 0; i < pus.length; i++) {
+    const it = pus[i];
+    if (!it.active) continue;
+    const z = it.dist - game.distance + cam.playerZ;
+    if (z <= far && z > cam.nearZ) push(POWERUP, it, z);
+  }
   push(PLAYER, game.player, cam.playerZ);
 }
 
@@ -76,12 +94,20 @@ function drawPlayer(ctx, cam, game, tuning) {
   project(cam, game.player.x, game.player.y, cam.playerZ, body);
   // Gölge oyuncunun altındaki yüzeye (yol ya da otobüs üstü) düşer.
   project(cam, game.player.x, game.player.grounded ? game.player.y : game.surfaceY ?? 0, cam.playerZ, feet);
-  drawCharacter(ctx, game.characterId, body.x, feet.y, body.y, body.scale, game.player, game.time, tuning);
+  const type = game.power.type;
+  fx.shield = type === 'tea';
+  fx.magnet = type === 'card';
+  fx.rocket = type === 'sun';
+  fx.invulnBlink = !fx.rocket && isInvulnerable(game);
+  drawCharacter(ctx, game.characterId, body.x, feet.y, body.y, body.scale, game.player, game.time, tuning, fx);
 }
 
 export function drawScene(view, game, tuning, debug) {
   const { ctx, width, height } = view.canvas;
   const cam = view.cam;
+  // İrtifa yol yüzeyine göre (0) alınır: inişin sonunda kamera kesintisiz yerine döner.
+  const lift = isRocket(game.power) ? rocketAltitude(game.power, tuning, 0) * tuning.powerups.rocketCameraLift : 0;
+  cam.height = tuning.camera.height + lift;
   drawBackground(ctx, view.background, width, height);
   drawRoad(ctx, cam, game.distance, tuning);
   drawLamps(ctx, cam, game.distance, tuning);
@@ -91,7 +117,8 @@ export function drawScene(view, game, tuning, debug) {
   for (let i = 0; i < count; i++) {
     const e = drawList[i];
     if (e.type === OBSTACLE) drawObstacle(ctx, cam, e.ref, game.distance, game.time, tuning);
-    else if (e.type === ITEM) drawItem(ctx, cam, e.ref, game.distance, game.time, tuning);
+    else if (e.type === ITEM) drawItem(ctx, cam, e.ref, game.distance, game.time, tuning, COLLECTIBLE_OF[game.characterId]);
+    else if (e.type === POWERUP) drawPowerupItem(ctx, cam, e.ref, game.distance, game.time, tuning);
     else drawPlayer(ctx, cam, game, tuning);
   }
   drawSnow(ctx, view.snow);

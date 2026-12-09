@@ -16,12 +16,12 @@ export const CHARACTERS = [
   {
     id: 'kedi', name: 'Angora Kedisi', collectible: 'Balık', collectibleId: 'balik', unlockAt: 100,
     // Ankara kedisinin tanınan özelliği: bir göz mavi, bir göz kehribar.
-    colors: { fur: '#f4f1ec', furShade: '#d6dbe6', earInner: '#f0b6c0', nose: '#e58a9a', eyeLeft: '#4a8fd8', eyeRight: '#e0a31f', pupil: '#1b1b22', scarf: '#8a3fa0', hat: '#c8323a', pompom: '#f3f3f3', legs: '#d6dbe6', breath: 'rgba(235,242,255,0.8)' },
+    colors: { fur: '#f4f1ec', furShade: '#d6dbe6', earInner: '#f0b6c0', nose: '#e58a9a', eyeLeft: '#4a8fd8', eyeRight: '#e0a31f', pupil: '#1b1b22', scarf: '#8a3fa0', legs: '#d6dbe6', breath: 'rgba(235,242,255,0.8)' },
     size: { radius: 0.5, legLength: 0.32 },
   },
   {
     id: 'keci', name: 'Tiftik Keçisi', collectible: 'Tiftik Yumağı', collectibleId: 'tiftik', unlockAt: 300,
-    colors: { fleece: '#f2ece0', fleeceShade: '#d8cfbd', face: '#e9e1d2', horn: '#9a8a70', beard: '#ffffff', eye: '#1b1b22', scarf: '#e0a31f', hat: '#2c4a7a', legs: '#4a4038', breath: 'rgba(235,242,255,0.8)' },
+    colors: { fleece: '#f2ece0', fleeceShade: '#d8cfbd', face: '#dccbb0', horn: '#9a8a70', beard: '#ffffff', eye: '#1b1b22', scarf: '#e0a31f', hat: '#2c4a7a', legs: '#4a4038', breath: 'rgba(235,242,255,0.8)' },
     size: { radius: 0.55, legLength: 0.35 },
   },
 ];

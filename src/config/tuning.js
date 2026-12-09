@@ -77,6 +77,8 @@ export const TUNING = {
     rocketInvuln: 1,
     rocketItemSpacing: 3,
     rocketItemStart: 8,
+    // Roket sırasında kamera irtifanın bu kesri kadar yükselir: karakter ufka yapışmasın.
+    rocketCameraLift: 0.8,
   },
   // Menü'ye dönüşte ikinci hızlı dokunuş koşu başlatmasın (sn).
   menuTapGuard: 0.35,
@@ -100,6 +102,5 @@ export const TUNING = {
     window: '#ffc56b',
     ground: '#7f8db0',
     groundNear: '#cdd7ea',
-    susam: '#f2b34c',
   },
 };
