@@ -57,3 +57,43 @@ test('önceki mesaj yokken ilk mesaj da seçilebilir', () => {
   assert.equal(pickEndMessage(['a', 'b', 'c'], -1, () => 0), 0);
   assert.equal(pickEndMessage(['a', 'b', 'c'], -1, () => 0.99), 2);
 });
+
+import { normalizeSave } from '../src/game/results.js';
+import { COLLECTIBLE_TYPES, DEFAULT_CHARACTER } from '../src/config/characters.js';
+
+test('normalizeSave: varsayılan karakterler her zaman açık', () => {
+  const s = normalizeSave({ ...defaultSave(), unlocked: [] }, CHARACTERS, DEFAULT_CHARACTER);
+  assert.deepEqual(s.unlocked, ['simit', 'armut']);
+});
+
+test('normalizeSave: toplam puana göre açılmamış karakter eklenir', () => {
+  const s = normalizeSave({ ...defaultSave(), totalPoints: 120 }, CHARACTERS, DEFAULT_CHARACTER);
+  assert.ok(s.unlocked.includes('kedi'));
+  assert.ok(!s.unlocked.includes('keci'));
+});
+
+test('normalizeSave: kilitli seçili karakter varsayılana döner', () => {
+  const s = normalizeSave({ ...defaultSave(), selectedCharacter: 'keci' }, CHARACTERS, DEFAULT_CHARACTER);
+  assert.equal(s.selectedCharacter, 'simit');
+});
+
+test('normalizeSave: negatif ve kesirli sayılar düzeltilir', () => {
+  const s = normalizeSave({ ...defaultSave(), bestScore: -5.5, totalPoints: 10.7 }, CHARACTERS, DEFAULT_CHARACTER);
+  assert.equal(s.bestScore, 0);
+  assert.equal(s.totalPoints, 10);
+});
+
+test('normalizeSave: bilinmeyen id ve tekrarlar atılır, girdi değişmez', () => {
+  const input = { ...defaultSave(), unlocked: ['ejderha', 'simit', 'simit'] };
+  const copy = structuredClone(input);
+  const s = normalizeSave(input, CHARACTERS, DEFAULT_CHARACTER);
+  assert.deepEqual(s.unlocked, ['simit', 'armut']);
+  assert.deepEqual(input, copy);
+});
+
+test('her karakterin toplanabilir türü tanımlı', () => {
+  for (const c of CHARACTERS) {
+    assert.ok(COLLECTIBLE_TYPES[c.collectibleId], c.id);
+    assert.ok(c.colors && c.size, c.id);
+  }
+});

@@ -27,6 +27,8 @@ function tryLane(p, dir, tuning) {
 }
 
 function tryApply(p, action, tuning) {
+  // Roket uçuşunda dikey hareket oyunun elindedir; zıplama/kayma tampona da alınmaz.
+  if (p.state === 'fly' && (action === 'up' || action === 'down')) return IGNORE;
   switch (action) {
     case 'left':
       return tryLane(p, -1, tuning);
@@ -113,7 +115,9 @@ export function updatePlayer(p, dt, tuning, surfaceY = 0, laneScale = 1) {
   const lanePos = p.fromLane + (p.lane - p.fromLane) * easeOut(p.laneT);
   p.x = lanePos * tuning.laneWidth;
 
-  if (p.grounded) updateGround(p, dt, tuning, surfaceY);
+  if (p.state === 'fly') {
+    // y'yi oyun (roket irtifası) belirler.
+  } else if (p.grounded) updateGround(p, dt, tuning, surfaceY);
   else updateAir(p, dt, tuning, surfaceY);
 
   if (p.buffered !== null && tryApply(p, p.buffered, tuning) !== BUSY) p.buffered = null;

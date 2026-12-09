@@ -61,7 +61,7 @@ html, body {
   align-items: flex-start;
   pointer-events: none;
 }
-.hud-left { display: flex; flex-direction: column; gap: 6px; }
+.hud-left { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .hud-right { display: flex; gap: 8px; }
 .capsule {
   display: inline-flex;
@@ -188,3 +188,54 @@ html, body {
   font: 800 17px var(--sans);
   opacity: 0.85;
 }
+
+/* Power-up kapsülü: adı + kalan süre çubuğu. */
+.dot { background: var(--dot, var(--warm)); box-shadow: 0 0 8px var(--dot, var(--warm)); }
+.power { gap: 8px; font-size: 14px; }
+.power-bar { width: 64px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+#hud-power-fill { display: block; height: 100%; width: 100%; background: var(--warm); transform-origin: left; }
+
+/* Başlangıçtaki karakter butonu: dokunuşu koşuyu başlatmaz. */
+.character-btn {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 20vh);
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 1px solid rgba(255, 207, 122, 0.6);
+  border-radius: 999px;
+  background: var(--capsule);
+  color: #fff;
+  font: 700 15px var(--sans);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.character-btn-label { opacity: 0.7; }
+#character-name { color: var(--warm); font-weight: 800; }
+
+/* Karakter seçici: 2×2 kart. */
+.screen-dim#select { gap: 14px; background: rgba(13, 16, 38, 0.88); }
+.select-total { margin: 0; font-size: 14px; opacity: 0.85; }
+.select-total strong { color: var(--warm); }
+.select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(88%, 360px); }
+.char-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 10px 8px 12px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: 700 14px var(--sans);
+}
+.char-card.selected { border-color: var(--warm); background: rgba(255, 207, 122, 0.12); }
+.char-card.locked { opacity: 0.75; }
+.char-card canvas { width: 96px; height: 96px; }
+.char-card.locked canvas { opacity: 0.35; }
+.char-status { font-size: 12px; font-weight: 800; color: var(--warm); min-height: 16px; }
+.char-card.locked .char-status { color: #c9d3ea; }
+.char-progress { width: 80%; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.char-progress span { display: block; height: 100%; background: var(--warm); }

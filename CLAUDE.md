@@ -209,3 +209,11 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
 - Karşıdan gelen otobüs oyuncu 60 m yaklaşana kadar durur, sonra 8 m/sn gelir; spawner onu buluşma noktası hesaplanmış konuma koyar ve şeridini boşaltır.
 - Engeller arka uçlarının uzaklığına göre sıralanıp çizilir (kamera ortada olduğu için doğru sıra verir); liste önceden ayrılır, yerinde eklemeli sıralama.
 - Bitiş: çarpınca 0,7 sn donma + titreşim, sonra bitiş ekranı. Sonuç tek seferde hesaplanır/kaydedilir; kayıt alanları tip kontrolünden geçer.
+- Aşama 3 karakterleri: Armut bere yerine kulaklık takar (sapı var), Angora kedisi yalnızca atkılı (kulakları var) ve gözleri mavi/kehribar, Tiftik keçisi bere + atkı. Gövde çizicileri ayrı dosyalarda (`src/render/char-*.js`), gölge/bacak/devrilme/kayma ortak.
+- Kayıt yüklenince `normalizeSave` çalışır: puanı yeten karakterler açılır, kilitli seçili karakter varsayılana döner, negatif/kesirli sayılar düzeltilir.
+- Dokunulmazlık "hayalet" değil "muafiyet"tir: engeller katı kalır, yalnızca çarpma yok sayılır ve o an çarpılan engel oyuncu ondan ayrılana kadar muaf olur. Böylece dokunulmazlık biterken engel içinde kalmak çarpma üretmez.
+- Çay kalkanı çarpılan engeli yoldan kaldırır ve 1 sn dokunulmazlık verir; kalkan varken ayaz yavaşlatmaz.
+- Hitit Güneşi: 3,8 m irtifa (vagonun 3,2 m üstü), iniş altındaki en yüksek yüzeye, ardından 1 sn dokunulmazlık. Spawner'a ek iniş kuralı yok; bot testi roketli koşuda da çarpmasız. Roket sırasında kamera irtifanın %80'i kadar yükselir, karakter ufka yapışmasın diye.
+- AnkaraKart mıknatısı toplanabilirleri şeritler arası çeker; bu yüzden toplanabilir öğesinin ayrı bir `x` alanı var.
+- Power-up'lar sıra arasındaki boşluğa, susam dizisinin şeridine düşmeyecek şekilde konur: ilki 250 m'den sonra, sonra 400–600 m arayla.
+- Menü'ye dönünce 0,35 sn boyunca başlangıç ekranındaki dokunuşlar (başlat ve Karakter butonu) yok sayılır; çift dokunuş koşu başlatmaz.

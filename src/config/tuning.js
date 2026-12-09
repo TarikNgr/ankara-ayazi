@@ -24,7 +24,7 @@ export const TUNING = {
   // focal/playerZ ≈ 0.15 × ekran genişliği: 3 şerit dar telefon ekranına sığar, karakter yeterince büyük kalır.
   camera: { height: 5, playerZ: 5, focalFactor: 0.75, horizonRatio: 0.34, nearZ: 0.5, drawDistance: 150 },
 
-  collect: { radiusX: 0.9, radiusZ: 1.0, radiusY: 0.9, playerMidHeight: 0.7, itemHeight: 0.6, poolSize: 80 },
+  collect: { radiusX: 0.9, radiusZ: 1.0, radiusY: 0.9, playerMidHeight: 0.7, itemHeight: 0.6, poolSize: 120 },
 
   spawn: {
     aheadDistance: 140,
@@ -62,6 +62,28 @@ export const TUNING = {
 
   character: { breathInterval: 2.5, breathDuration: 0.6 },
 
+  powerups: {
+    poolSize: 4,
+    firstAt: 250, // ilk power-up bu mesafeden sonraki ilk boşlukta
+    minGap: 400,
+    maxGap: 600,
+    itemHeight: 0.9,
+    minGapLength: 2, // bundan kısa sıra boşluğuna power-up konmaz
+    shieldInvuln: 1, // kalkan kırılınca dokunulmazlık (sn)
+    magnetRange: 14, // oyuncunun önünde çekilen mesafe (m)
+    magnetPull: 12, // çekim oranı (1/sn): kalan farkın bu kesri saniyede kapanır
+    rocketAltitude: 3.8, // vagon (3,2 m) üstünden de geçsin
+    rocketAscend: 0.4,
+    rocketDescend: 0.5,
+    rocketInvuln: 1,
+    rocketItemSpacing: 3,
+    rocketItemStart: 8,
+    // Roket sırasında kamera irtifanın bu kesri kadar yükselir: karakter ufka yapışmasın.
+    rocketCameraLift: 0.8,
+  },
+  // Menü'ye dönüşte ikinci hızlı dokunuş koşu başlatmasın (sn).
+  menuTapGuard: 0.35,
+
   countdownSeconds: 3,
   defaultSeed: 1923,
 
@@ -81,6 +103,5 @@ export const TUNING = {
     window: '#ffc56b',
     ground: '#7f8db0',
     groundNear: '#cdd7ea',
-    susam: '#f2b34c',
   },
 };

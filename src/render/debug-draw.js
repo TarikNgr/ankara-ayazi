@@ -20,7 +20,7 @@ export function drawHitboxes(ctx, cam, game, tuning) {
     if (!item.active) continue;
     const z = item.dist - pd + cam.playerZ;
     if (z > tuning.camera.drawDistance) continue;
-    if (!project(cam, item.lane * tuning.laneWidth, item.y, z, p)) continue;
+    if (!project(cam, item.x, item.y, z, p)) continue;
     ctx.strokeRect(p.x - 0.15 * p.scale, p.y - 0.15 * p.scale, 0.3 * p.scale, 0.3 * p.scale);
   }
   ctx.strokeStyle = '#4dd2ff';
