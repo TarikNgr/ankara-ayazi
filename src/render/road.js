@@ -78,7 +78,7 @@ export function drawLamps(ctx, cam, playerDist, tuning) {
       ctx.stroke();
       ctx.fillStyle = colors.lampGlow;
       ctx.beginPath();
-      ctx.arc(b.x, b.y, 1.1 * s, 0, Math.PI * 2);
+      ctx.arc(b.x, b.y, 0.75 * s, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = colors.lamp;
       ctx.beginPath();

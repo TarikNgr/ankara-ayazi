@@ -13,11 +13,11 @@ export const OBSTACLE_TYPES = {
   },
   ankaray: {
     kind: 'platform', length: 24, height: 3.2, width: 1.9, weight: 1, rampChance: 0.7, blocking: true,
-    colors: { body: '#c9ced8', bodyDark: '#9aa1ae', roof: '#e6e9ef', glass: 'rgba(40,50,80,0.85)', stripe: '#b23a48' },
+    colors: { body: '#c9ced8', bodyDark: '#9aa1ae', roof: '#8d95a6', glass: 'rgba(40,50,80,0.85)', stripe: '#b23a48' },
   },
   ramp: {
     kind: 'ramp', length: 10, height: 0, width: 1.9, weight: 0, blocking: false,
-    colors: { surface: '#e9eef6', side: '#aab6cc', arrow: '#f2b34c' },
+    colors: { surface: '#cfd7e6', side: '#7f8ba3', arrow: '#f2b34c' },
   },
   swan: {
     kind: 'low', length: 1.2, height: 0.9, width: 1.0, weight: 2, blocking: false,

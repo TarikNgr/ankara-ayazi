@@ -23,6 +23,7 @@ export function createGame(seed, characterId, tuning) {
     time: 0,
     crashed: false,
     slowUntil: 0,
+    surfaceY: 0,
   };
   game.pools = { collectibles: game.collectibles, obstacles: game.obstacles };
   updateSpawner(game.spawner, 0, game.speed, game.pools, game.rng, tuning);
@@ -39,6 +40,7 @@ export function updateGame(game, dt, tuning) {
   updateObstacles(game.obstacles, game.distance, dt, tuning);
 
   const surfaceY = surfaceAt(game.obstacles, game.player, game.distance, tuning);
+  game.surfaceY = surfaceY;
   const laneScale = game.time < game.slowUntil ? O.frostSlowFactor : 1;
   updatePlayer(game.player, dt, tuning, surfaceY, laneScale);
 
