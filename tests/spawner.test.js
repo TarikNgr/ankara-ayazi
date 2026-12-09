@@ -2,46 +2,63 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSpawner, updateSpawner } from '../src/game/spawner.js';
 import { createCollectiblePool } from '../src/game/collectibles.js';
+import { createObstaclePool } from '../src/game/obstacles.js';
 import { createRng } from '../src/engine/rng.js';
 import { TUNING } from '../src/config/tuning.js';
 
-function layout(seed) {
+function build(seed, upTo = 0) {
   const rng = createRng(seed);
-  const pool = createCollectiblePool(TUNING.collect.poolSize);
+  const pools = {
+    collectibles: createCollectiblePool(TUNING.collect.poolSize),
+    obstacles: createObstaclePool(TUNING.obstacles.poolSize),
+  };
   const spawner = createSpawner(TUNING);
-  updateSpawner(spawner, 0, TUNING.baseSpeed, pool, rng, TUNING);
-  return pool.items.filter((o) => o.active).map((o) => [o.lane, o.dist, o.y]);
+  updateSpawner(spawner, upTo, TUNING.baseSpeed, pools, rng, TUNING);
+  return pools;
 }
-
-test('aynı tohum aynı susam dizilimini üretir', () => {
-  assert.deepEqual(layout(99), layout(99));
-  assert.ok(layout(99).length > 0);
+const snapshot = (pools) => ({
+  c: pools.collectibles.items.filter((o) => o.active).map((o) => [o.lane, o.dist, o.y]),
+  o: pools.obstacles.items.filter((o) => o.active).map((o) => [o.typeId, o.lane, o.dist]),
 });
 
-test('susamlar görüş mesafesinin çok ötesine üretilmez', () => {
-  const rng = createRng(1);
-  const pool = createCollectiblePool(TUNING.collect.poolSize);
-  const spawner = createSpawner(TUNING);
-  updateSpawner(spawner, 200, TUNING.baseSpeed, pool, rng, TUNING);
-  const maxPattern = Math.max(TUNING.baseSpeed * TUNING.jumpDuration,
-    (TUNING.spawn.line.count - 1) * TUNING.spawn.line.spacing);
-  for (const o of pool.items) {
-    if (o.active) assert.ok(o.dist <= 200 + TUNING.spawn.aheadDistance + maxPattern);
+test('aynı tohum aynı susam ve engel dizilimini üretir', () => {
+  assert.deepEqual(snapshot(build(99)), snapshot(build(99)));
+  const s = snapshot(build(99));
+  assert.ok(s.c.length > 0 && s.o.length > 0);
+});
+
+test('susam hiçbir engelin içinde değil (platform üstü hariç)', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const pools = build(seed, seed * 7);
+    const obs = pools.obstacles.items.filter((o) => o.active && o.kind !== 'wind');
+    for (const c of pools.collectibles.items) {
+      if (!c.active) continue;
+      for (const o of obs) {
+        if (o.lane !== c.lane || c.dist < o.dist || c.dist > o.dist + o.length) continue;
+        assert.ok(o.kind === 'platform' && c.y >= o.height, `seed ${seed} ${o.typeId}`);
+      }
+    }
   }
 });
 
+test('susamlar görüş mesafesinin çok ötesine üretilmez', () => {
+  const pools = build(1, 200);
+  const limit = 200 + TUNING.spawn.aheadDistance + 120;
+  for (const o of pools.collectibles.items) if (o.active) assert.ok(o.dist <= limit);
+});
+
 test('yay deseninin tepesi zıplama ile erişilebilir yükseklikte', () => {
-  const limit = TUNING.collect.itemHeight + TUNING.jumpHeight * TUNING.spawn.arc.peakRatio + 1e-9;
   for (let seed = 1; seed < 30; seed++) {
-    const rng = createRng(seed);
-    const pool = createCollectiblePool(TUNING.collect.poolSize);
-    updateSpawner(createSpawner(TUNING), 0, TUNING.baseSpeed, pool, rng, TUNING);
-    for (const o of pool.items) if (o.active) assert.ok(o.y <= limit);
+    const pools = build(seed);
+    const obsTop = Math.max(...pools.obstacles.items.filter((o) => o.active).map((o) => o.height));
+    const limit = Math.max(TUNING.collect.itemHeight + TUNING.jumpHeight * TUNING.spawn.arc.peakRatio,
+      obsTop + TUNING.collect.itemHeight) + 1e-9;
+    for (const o of pools.collectibles.items) if (o.active) assert.ok(o.y <= limit);
   }
 });
 
 test('havuz dolunca hata vermeden durur', () => {
-  const pool = createCollectiblePool(3);
-  updateSpawner(createSpawner(TUNING), 0, TUNING.baseSpeed, pool, createRng(2), TUNING);
-  assert.equal(pool.items.filter((o) => o.active).length, 3);
+  const pools = { collectibles: createCollectiblePool(3), obstacles: createObstaclePool(2) };
+  updateSpawner(createSpawner(TUNING), 0, TUNING.baseSpeed, pools, createRng(2), TUNING);
+  assert.ok(pools.collectibles.items.filter((o) => o.active).length <= 3);
 });

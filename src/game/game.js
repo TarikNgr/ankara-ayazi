@@ -1,7 +1,8 @@
 import { createRng } from '../engine/rng.js';
-import { createPlayer, updatePlayer } from './player.js';
+import { createPlayer, updatePlayer, revertLane } from './player.js';
 import { createSpawner, updateSpawner } from './spawner.js';
 import { createCollectiblePool, collectAndCull } from './collectibles.js';
+import { createObstaclePool, updateObstacles, surfaceAt, checkCollisions, frostAt } from './obstacles.js';
 import { speedAt } from './world.js';
 
 // Tek bir koşunun durumu. DOM'a dokunmaz: Node'da test edilebilir ve debug'da tohumla tekrarlanabilir.
@@ -13,20 +14,43 @@ export function createGame(seed, characterId, tuning) {
     player: createPlayer(),
     spawner: createSpawner(tuning),
     collectibles: createCollectiblePool(tuning.collect.poolSize),
+    obstacles: createObstaclePool(tuning.obstacles.poolSize),
+    pools: null,
     distance: 0,
+    prevDistance: 0,
     speed: tuning.baseSpeed,
     collected: 0,
     time: 0,
+    crashed: false,
+    slowUntil: 0,
   };
-  updateSpawner(game.spawner, 0, game.speed, game.collectibles, game.rng, tuning);
+  game.pools = { collectibles: game.collectibles, obstacles: game.obstacles };
+  updateSpawner(game.spawner, 0, game.speed, game.pools, game.rng, tuning);
   return game;
 }
 
 export function updateGame(game, dt, tuning) {
+  if (game.crashed) return;
+  const O = tuning.obstacles;
   game.time += dt;
   game.speed = speedAt(game.distance, tuning);
+  game.prevDistance = game.distance;
   game.distance += game.speed * dt;
-  updatePlayer(game.player, dt, tuning);
-  updateSpawner(game.spawner, game.distance, game.speed, game.collectibles, game.rng, tuning);
+  updateObstacles(game.obstacles, game.distance, dt, tuning);
+
+  const surfaceY = surfaceAt(game.obstacles, game.player, game.distance, tuning);
+  const laneScale = game.time < game.slowUntil ? O.frostSlowFactor : 1;
+  updatePlayer(game.player, dt, tuning, surfaceY, laneScale);
+
+  const hit = checkCollisions(game.obstacles, game.player, game.distance, game.prevDistance, tuning);
+  if (hit === 'crash') {
+    game.crashed = true;
+    return;
+  }
+  if (hit === 'scrape') revertLane(game.player);
+  // Ayaz alanına her girişte süre yenilenir (çay kalkanı muafiyeti Aşama 3'te).
+  if (frostAt(game.obstacles, game.distance) && game.slowUntil <= game.time) game.slowUntil = game.time + O.frostSlowDuration;
+
+  updateSpawner(game.spawner, game.distance, game.speed, game.pools, game.rng, tuning);
   game.collected += collectAndCull(game.collectibles, game.player, game.distance, tuning);
 }
