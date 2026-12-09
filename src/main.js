@@ -58,7 +58,6 @@ let countdownLeft = 0;
 let crashLeft = 0;
 let lastMessage = -1;
 let lastCalmMessage = -1;
-let lastInputAt = 0;
 let needsDraw = true;
 let sceneTime = 0;
 let game = newGame();
@@ -89,7 +88,6 @@ function startRun() {
   endScreen.hide();
   hud.setDotColor(COLLECTIBLE_TYPES[characterDef(game.characterId).collectibleId].colors.main);
   hud.show(true);
-  lastInputAt = sceneTime;
   feedback.onRunStart(game, save.bestScore, sceneTime);
   quality.onRunStart();
 }
@@ -211,7 +209,7 @@ function tick(dt, rawDt) {
   sceneTime += dt;
   if (mode === 'running') {
     updateGame(game, dt, TUNING);
-    feedback.onFrame(game, sceneTime, sceneTime - lastInputAt);
+    feedback.onFrame(game, sceneTime);
     quality.sample(rawDt);
     if (game.crashed) {
       mode = 'crashed';
@@ -271,7 +269,7 @@ function bindUi() {
   attachInput(app, (action) => {
     if (mode !== 'running') return;
     queueAction(game.player, action, TUNING);
-    lastInputAt = sceneTime;
+    feedback.onInput(game);
   }, { threshold: TUNING.swipeThreshold, keyboard: flags.debug });
 
   // iOS: ses bağlamı yalnızca bir kullanıcı dokunuşu içinde açılabilir.

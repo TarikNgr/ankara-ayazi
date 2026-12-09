@@ -44,6 +44,7 @@ export function createGame(seed, characterId, tuning, startDistance = 0) {
     lastState: 'run',
     lastLane: 0,
     lastGrounded: true,
+    lastVy: 0,
   };
   game.spawner.rows.nextDist += startDistance;
   game.spawner.nextPowerupDist += startDistance;
@@ -135,7 +136,8 @@ export function updateGame(game, dt, tuning) {
   updateObstacles(game.obstacles, game.distance, dt, tuning);
   updatePower(game, dt, tuning);
   movePlayer(game, dt, tuning);
-  recordPlayerEvents(game.events, p, game.lastState, game.lastLane, game.lastGrounded);
+  recordPlayerEvents(game.events, p, game.lastState, game.lastLane, game.lastGrounded, game.lastVy);
+  game.lastVy = p.vy;
   game.lastState = p.state;
   game.lastLane = p.lane;
   game.lastGrounded = p.grounded;

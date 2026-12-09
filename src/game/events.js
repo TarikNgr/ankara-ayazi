@@ -23,9 +23,10 @@ export function resetEvents(e) {
   e.nearMiss = false;
 }
 
-// Oyuncunun kare başındaki durumuyla karşılaştırma. Platform ucundan düşmek (vy 0) zıplama sayılmaz.
-export function recordPlayerEvents(e, p, prevState, prevLane, prevGrounded) {
-  if (p.state === 'jump' && prevState !== 'jump' && p.vy > 0) e.jump = true;
+// Önceki karenin sonundaki durumla karşılaştırma. Zıplama, dikey hızın yukarı dönmesidir:
+// inişte tampondan uygulanan zıplama da yakalanır; platform ucundan düşmek (vy 0) sayılmaz.
+export function recordPlayerEvents(e, p, prevState, prevLane, prevGrounded, prevVy) {
+  if (p.state === 'jump' && p.vy > 0 && prevVy <= 0) e.jump = true;
   if (p.state === 'slide' && prevState !== 'slide') e.slide = true;
   if (p.lane !== prevLane) e.lane = true;
   if (p.grounded && !prevGrounded) e.land = true;

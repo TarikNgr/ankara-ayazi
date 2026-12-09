@@ -86,3 +86,11 @@ test('toplama sayısı ve çarpma olayı', () => {
   count(game, 1, () => false);
   assert.equal(game.events.crash, true);
 });
+
+test('inişte tampondan uygulanan zıplama da olay üretir', () => {
+  const game = emptyGame();
+  queueAction(game.player, 'up', TUNING);
+  count(game, TUNING.jumpDuration - 0.1, () => false);
+  queueAction(game.player, 'up', TUNING); // havada: tampona alınır
+  assert.equal(count(game, 0.3, (e) => e.jump), 1);
+});

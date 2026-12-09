@@ -10,6 +10,7 @@ export function createFeedback({ audio, subtitles, banner, director, sounds, tex
   let best = 0;
   let recordSaid = false;
   let idleSaid = false;
+  let lastInput = 0;
 
   function say(key, sub, now, zone) {
     const line = director.request(key, sub, now, zone, Math.random);
@@ -47,16 +48,17 @@ export function createFeedback({ audio, subtitles, banner, director, sounds, tex
     }
   }
 
-  function runLines(game, e, now, zone, idleFor) {
+  function runLines(game, e, now, zone) {
     if (e.powerup) say('powerup', e.powerup, now, zone);
     if (e.busTop) say('busTop', null, now, zone);
     if (e.nearMiss) say('nearMiss', null, now, zone);
     if (!recordSaid && best > 0 && computeScore(game.distance, game.collected, tuning) > best) {
       recordSaid = say('newRecord', null, now, zone);
     }
-    const idle = idleFor >= tuning.lines.idleAfter;
-    if (idle && !idleSaid) say('idle', null, now, zone);
-    idleSaid = idle;
+    // Hareketsizlik koşu zamanıyla ölçülür: duraklatma ve geri sayım sayılmaz.
+    const idle = game.time - lastInput >= tuning.lines.idleAfter;
+    if (idle && !idleSaid) idleSaid = say('idle', null, now, zone);
+    if (!idle) idleSaid = false;
   }
 
   return {
@@ -65,17 +67,21 @@ export function createFeedback({ audio, subtitles, banner, director, sounds, tex
       recordSaid = false;
       idleSaid = false;
       collectStep = 0;
+      lastInput = game.time;
       subtitles.hide();
       banner.hide();
       say('start', null, now, ZONES[game.zoneIndex]);
     },
-    // now: sahne zamanı (sn); idleFor: son hareketten beri geçen süre.
-    onFrame(game, now, idleFor) {
+    onInput(game) {
+      lastInput = game.time;
+    },
+    // now: sahne zamanı (sn; replik aralıkları ve yazı süreleri için).
+    onFrame(game, now) {
       const e = game.events;
       const zone = ZONES[game.zoneIndex];
       playSounds(e, now, zone.calm);
       placeTexts(game, e, now, zone);
-      if (!game.crashed) runLines(game, e, now, zone, idleFor);
+      if (!game.crashed) runLines(game, e, now, zone);
       subtitles.update(now);
       banner.update(now);
     },

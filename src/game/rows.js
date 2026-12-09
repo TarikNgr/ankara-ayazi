@@ -25,6 +25,19 @@ const ZONE_TABLES = ZONES.map((z) => {
   const total = weights.reduce((s, w) => s + w, 0) + frost;
   return { ids, weights, frost, total };
 });
+
+// Bir sıranın engelleri R'den bu kadar ileri uzanabilir: en uzun engel + rampası + karşıdan gelen
+// otobüsün buluşma payı (en fazla activationDistance).
+const MAX_LENGTH = Math.max(...Object.values(OBSTACLE_TYPES).map((t) => t.length));
+
+// Sakin bölgeye (Anıtkabir yolu) yaklaşırken o bölgenin tablosu kullanılır: uzun engeller
+// sınırı aşıp mizahi bir engeli ya da reklam taşıyan bir aracı oraya sokmasın.
+function tableFor(R, tuning) {
+  const here = zoneIndexAt(R, tuning);
+  const reach = MAX_LENGTH + OBSTACLE_TYPES[RAMP_ID].length + tuning.obstacles.activationDistance;
+  const ahead = zoneIndexAt(R + reach, tuning);
+  return ahead !== here && ZONES[ahead].calm ? ZONE_TABLES[ahead] : ZONE_TABLES[here];
+}
 const MAX_ENTRIES = 6;
 
 export function createRowState(tuning) {
@@ -177,7 +190,7 @@ export function planNextRow(state, speed, rng, tuning, out) {
   out.count = 0;
   out.hasOncoming = false;
   out.oncomingSpeed = 0;
-  const table = ZONE_TABLES[zoneIndexAt(R, tuning)];
+  const table = tableFor(R, tuning);
   if (FROST_ID && rng.next() * table.total < table.frost) {
     planFrost(state, out, R, speed, tuning);
   } else {

@@ -56,7 +56,8 @@ export function createAudio(sounds) {
     unlock() {
       if (!enabled) return;
       const c = context();
-      if (c && c.state === 'suspended') c.resume();
+      // iOS görüşme/Siri sonrası 'interrupted' bırakabilir; kapalı değilse her durumda devam ettir.
+      if (c && c.state !== 'running' && c.state !== 'closed') c.resume();
     },
     setEnabled(value) {
       enabled = value;
