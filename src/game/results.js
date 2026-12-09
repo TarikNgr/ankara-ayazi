@@ -26,3 +26,16 @@ export function pickEndMessage(messages, lastIndex, random) {
   const idx = Math.floor(random() * (messages.length - 1));
   return idx >= lastIndex ? idx + 1 : idx;
 }
+
+// Kayıt bozuk ya da elle değiştirilmiş olabilir: tip doğru ama değer tutarsız (negatif skor,
+// puanı yettiği hâlde kilitli karakter, kilitli seçili karakter). Yüklemeden sonra bir kez çağrılır.
+export function normalizeSave(save, characters, defaultId) {
+  const totalPoints = Math.max(0, Math.floor(save.totalPoints));
+  const bestScore = Math.max(0, Math.floor(save.bestScore));
+  const unlocked = [];
+  for (const c of characters) {
+    if (c.unlockAt === 0 || c.unlockAt <= totalPoints || save.unlocked.includes(c.id)) unlocked.push(c.id);
+  }
+  const selectedCharacter = unlocked.includes(save.selectedCharacter) ? save.selectedCharacter : defaultId;
+  return { ...save, totalPoints, bestScore, unlocked, selectedCharacter };
+}

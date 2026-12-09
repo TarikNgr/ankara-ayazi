@@ -62,6 +62,25 @@ export const TUNING = {
 
   character: { breathInterval: 2.5, breathDuration: 0.6 },
 
+  powerups: {
+    poolSize: 4,
+    firstAt: 250, // ilk power-up bu mesafeden sonraki ilk boşlukta
+    minGap: 400,
+    maxGap: 600,
+    itemHeight: 0.9,
+    shieldInvuln: 1, // kalkan kırılınca dokunulmazlık (sn)
+    magnetRange: 14, // oyuncunun önünde çekilen mesafe (m)
+    magnetPull: 12, // çekim oranı (1/sn): kalan farkın bu kesri saniyede kapanır
+    rocketAltitude: 3.8, // vagon (3,2 m) üstünden de geçsin
+    rocketAscend: 0.4,
+    rocketDescend: 0.5,
+    rocketInvuln: 1,
+    rocketItemSpacing: 3,
+    rocketItemStart: 8,
+  },
+  // Menü'ye dönüşte ikinci hızlı dokunuş koşu başlatmasın (sn).
+  menuTapGuard: 0.35,
+
   countdownSeconds: 3,
   defaultSeed: 1923,
 

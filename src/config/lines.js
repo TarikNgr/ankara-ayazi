@@ -25,6 +25,11 @@ export const UI_TEXT = {
   menu: 'Menü',
   sponsorLabel: 'Sponsor',
   sponsorDefault: 'Buraya reklam verebilirsiniz',
+  characterButton: 'Karakter',
+  selectTitle: 'Karakter Seç',
+  selectDone: 'Tamam',
+  lockedSuffix: ' puanda açılır',
+  selectedLabel: 'Seçili',
 };
 
 // Çarpınca rastgele gösterilir; ard arda aynısı gelmez. Mizah şehrin kendisinden gelir.
