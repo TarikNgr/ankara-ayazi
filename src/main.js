@@ -1,5 +1,7 @@
 import { TUNING } from './config/tuning.js';
-import { UI_TEXT, END_MESSAGES } from './config/lines.js';
+import { UI_TEXT, END_MESSAGES, END_MESSAGES_CALM, LINES } from './config/lines.js';
+import { ZONES } from './config/zones.js';
+import { SOUNDS } from './config/sounds.js';
 import { CHARACTERS, COLLECTIBLE_TYPES, DEFAULT_CHARACTER } from './config/characters.js';
 import { POWERUP_TYPES } from './config/powerups.js';
 import { VERSION } from './version.js';
@@ -10,6 +12,8 @@ import { createCamera, resizeCamera } from './engine/projection.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { vibrate } from './engine/platform.js';
+import { createAudio } from './engine/audio.js';
+import { createLineDirector } from './game/line-director.js';
 import { createGame, updateGame } from './game/game.js';
 import { queueAction } from './game/player.js';
 import { computeScore, applyRunResult, pickEndMessage, normalizeSave } from './game/results.js';
@@ -23,6 +27,9 @@ import { createScreens, fillTexts } from './ui/screens.js';
 import { isLandscape } from './ui/orientation.js';
 import { createEndScreen } from './ui/end-screen.js';
 import { createCharacterSelect } from './ui/character-select.js';
+import { createSubtitles } from './ui/subtitles.js';
+import { createZoneBanner } from './ui/zone-banner.js';
+import { createFeedback } from './feedback.js';
 
 const flags = getFlags(location.search);
 const storage = createStorage(getBrowserBackend());
@@ -40,6 +47,16 @@ const hud = createHud(document.getElementById('hud'), POWERUP_TYPES);
 const screens = createScreens(app);
 const endScreen = createEndScreen(app, UI_TEXT);
 const fps = flags.debug ? createFpsMeter(document.getElementById('fps')) : null;
+const audio = createAudio(SOUNDS);
+const feedback = createFeedback({
+  audio,
+  subtitles: createSubtitles(document.getElementById('subtitle'), TUNING.lines.show),
+  banner: createZoneBanner(document.getElementById('zone-banner')),
+  director: createLineDirector(LINES, TUNING),
+  sounds: SOUNDS,
+  text: UI_TEXT,
+  tuning: TUNING,
+});
 
 // Durumlar: start ⇄ select; start → running ⇄ paused → countdown → running → crashed → over → (running | start)
 let mode = 'start';
@@ -47,6 +64,8 @@ let startGuardUntil = 0;
 let countdownLeft = 0;
 let crashLeft = 0;
 let lastMessage = -1;
+let lastCalmMessage = -1;
+let lastInputAt = 0;
 let sceneTime = 0;
 let game = newGame();
 
@@ -81,6 +100,8 @@ function startRun() {
   endScreen.hide();
   hud.setDotColor(COLLECTIBLE_TYPES[characterDef(game.characterId).collectibleId].colors.main);
   hud.show(true);
+  lastInputAt = sceneTime;
+  feedback.onRunStart(game, save.bestScore, sceneTime);
 }
 
 // Menü'ye dönüşü getiren dokunuşun ikincisi (çift dokunma) koşuyu başlatmasın, seçiciyi de açmasın.
@@ -128,6 +149,16 @@ function openCharacterSelect(e) {
   characterSelect.open(save);
 }
 
+// Anıtkabir yolunda çarpılırsa mizahsız, sade kapanış metni.
+function endMessage() {
+  if (ZONES[game.zoneIndex].calm) {
+    lastCalmMessage = pickEndMessage(END_MESSAGES_CALM, lastCalmMessage, Math.random);
+    return END_MESSAGES_CALM[lastCalmMessage];
+  }
+  lastMessage = pickEndMessage(END_MESSAGES, lastMessage, Math.random);
+  return END_MESSAGES[lastMessage];
+}
+
 // Sonuç yalnızca bir kez, "over"a geçerken hesaplanır ve kaydedilir.
 function finishRun() {
   mode = 'over';
@@ -135,10 +166,10 @@ function finishRun() {
   const result = applyRunResult(save, score, game.collected, CHARACTERS);
   save = result.save;
   storage.save(save);
-  lastMessage = pickEndMessage(END_MESSAGES, lastMessage, Math.random);
   hud.show(false);
+  feedback.onEnd();
   endScreen.show({
-    message: END_MESSAGES[lastMessage],
+    message: endMessage(),
     score,
     best: save.bestScore,
     isNewRecord: result.isNewRecord,
@@ -189,6 +220,7 @@ function tick(dt) {
   sceneTime += dt;
   if (mode === 'running') {
     updateGame(game, dt, TUNING);
+    feedback.onFrame(game, sceneTime, sceneTime - lastInputAt);
     if (game.crashed) {
       mode = 'crashed';
       crashLeft = TUNING.crashDelay;
@@ -232,19 +264,32 @@ function bindUi() {
   document.getElementById('btn-retry').addEventListener('click', retry);
   document.getElementById('btn-menu').addEventListener('click', toMenu);
   document.getElementById('btn-sound').addEventListener('click', () => {
-    // Ses Aşama 4'te gelecek; tercih şimdiden saklanır.
     save.soundOn = !save.soundOn;
     storage.save(save);
+    audio.setEnabled(save.soundOn);
     updateSoundButton();
   });
 
   // Hareketler yalnızca koşu sırasında oyuncuya gider: menüde/duraklatmada kaydırma etkisiz.
   attachInput(app, (action) => {
-    if (mode === 'running') queueAction(game.player, action, TUNING);
+    if (mode !== 'running') return;
+    queueAction(game.player, action, TUNING);
+    lastInputAt = sceneTime;
   }, { threshold: TUNING.swipeThreshold, keyboard: flags.debug });
 
+  // iOS: ses bağlamı yalnızca bir kullanıcı dokunuşu içinde açılabilir.
+  audio.setEnabled(save.soundOn);
+  document.addEventListener('touchend', audio.unlock, { passive: true });
+  document.addEventListener('click', audio.unlock);
+  document.addEventListener('keydown', audio.unlock);
+
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pause();
+    if (document.hidden) {
+      pause();
+      audio.suspend();
+    } else {
+      audio.resume();
+    }
   });
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', layout);

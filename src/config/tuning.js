@@ -94,6 +94,8 @@ export const TUNING = {
   lines: { minGap: 4, show: 2.8, idleAfter: 6 },
   // Kıl payı: engelin şeridinden ayrıldıktan sonra bu süre içinde engel geçerse.
   nearMissWindow: 0.35,
+  // Bölge adı şeridi ve "Tur tamamlandı" yazısının ekranda kalma süresi (sn).
+  banner: { duration: 2.2, roundDuration: 3.2 },
 
   countdownSeconds: 3,
   defaultSeed: 1923,
