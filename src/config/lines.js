@@ -9,4 +9,10 @@ export const UI_TEXT = {
   resume: 'Devam',
   rotate: 'Telefonu dik tut',
   distanceUnit: 'm',
+  pauseLabel: 'Duraklat',
+  soundLabel: 'Ses',
+  soundOnIcon: '🔊',
+  soundOffIcon: '🔇',
+  pauseIcon: 'II',
+  versionPrefix: 's',
 };
