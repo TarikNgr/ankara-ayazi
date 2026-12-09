@@ -75,6 +75,12 @@ function applyPose(ctx, px, bodyY, player) {
   }
 }
 
+// Seçici kartı: karakter ortada, ayakları alt kenara yakın, buhar görünmesin diye sabit zaman.
+export function drawCharacterPreview(ctx, id, size, player, tuning) {
+  const ground = size * 0.92;
+  drawCharacter(ctx, id, size / 2, ground, ground, size / 2.3, player, 1, tuning);
+}
+
 // fx: güç efektleri (scene her karede aynı nesneyi doldurur).
 export function drawCharacter(ctx, id, px, groundY, bodyY, s, player, time, tuning, fx = NO_FX) {
   const { def, draw } = resolveCharacter(id);

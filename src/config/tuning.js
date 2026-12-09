@@ -97,6 +97,10 @@ export const TUNING = {
   // Bölge adı şeridi ve "Tur tamamlandı" yazısının ekranda kalma süresi (sn).
   banner: { duration: 2.2, roundDuration: 3.2 },
 
+  // Kalite: Düşük'te DPR 1, kar yarıya iner, sis ve siluet sadeleşir. Otomatik kontrol
+  // oturumun ilk koşusunun ilk autoSeconds sn'sinde ortalama FPS autoMinFps altındaysa düşürür.
+  quality: { autoSeconds: 5, autoMinFps: 45, maxSampleDt: 0.5, low: { maxDpr: 1, snowRatio: 0.5 } },
+
   countdownSeconds: 3,
   defaultSeed: 1923,
 

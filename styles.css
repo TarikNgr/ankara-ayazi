@@ -276,3 +276,17 @@ html, body {
   animation: banner-in 0.35s ease-out;
 }
 @keyframes banner-in { from { opacity: 0; transform: translate(-50%, -8px); } }
+
+/* Kalite butonu: karakter butonunun altında, daha sade. */
+.quality-btn {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 20vh - 58px);
+  min-height: 48px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: 700 13px var(--sans);
+  opacity: 0.75;
+}

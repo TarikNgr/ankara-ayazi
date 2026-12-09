@@ -4,6 +4,7 @@ export function clampDt(dt, maxDt) {
   return dt > maxDt ? maxDt : dt;
 }
 
+// tick(dt, rawDt): dt sınırlıdır (oyun), rawDt gerçek kare süresidir (FPS ölçümü).
 export function createLoop(tick, maxDt) {
   let rafId = 0;
   let last = 0;
@@ -11,9 +12,9 @@ export function createLoop(tick, maxDt) {
 
   function frame(now) {
     if (!running) return;
-    const dt = last === 0 ? 0 : clampDt((now - last) / 1000, maxDt);
+    const rawDt = last === 0 ? 0 : Math.max(0, (now - last) / 1000);
     last = now;
-    tick(dt);
+    tick(clampDt(rawDt, maxDt), rawDt);
     rafId = requestAnimationFrame(frame);
   }
 

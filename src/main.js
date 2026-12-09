@@ -7,8 +7,6 @@ import { POWERUP_TYPES } from './config/powerups.js';
 import { VERSION } from './version.js';
 import { getFlags, createFpsMeter } from './debug.js';
 import { createStorage, getBrowserBackend } from './engine/storage.js';
-import { createRng } from './engine/rng.js';
-import { createCamera, resizeCamera } from './engine/projection.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
 import { vibrate } from './engine/platform.js';
@@ -17,11 +15,11 @@ import { createLineDirector } from './game/line-director.js';
 import { createGame, updateGame } from './game/game.js';
 import { queueAction } from './game/player.js';
 import { computeScore, applyRunResult, pickEndMessage, normalizeSave } from './game/results.js';
-import { setupCanvas, resizeCanvas } from './render/canvas.js';
-import { createBackdrops } from './render/backdrops.js';
-import { createSnow, resizeSnow, updateSnow } from './render/snow.js';
+import { updateSnow } from './render/snow.js';
+import { createView, layoutView } from './render/view.js';
+import { createQualityControl } from './ui/quality-control.js';
 import { drawScene } from './render/scene.js';
-import { drawCharacter } from './render/characters.js';
+import { drawCharacterPreview } from './render/characters.js';
 import { createHud } from './ui/hud.js';
 import { createScreens, fillTexts } from './ui/screens.js';
 import { isLandscape } from './ui/orientation.js';
@@ -36,13 +34,8 @@ const storage = createStorage(getBrowserBackend());
 let save = normalizeSave(storage.load(), CHARACTERS, DEFAULT_CHARACTER);
 
 const app = document.getElementById('app');
-const view = {
-  canvas: setupCanvas(document.getElementById('game'), TUNING.maxDpr),
-  cam: createCamera(),
-  backdrops: createBackdrops(TUNING.backgroundPath, TUNING.zoneFadeDuration),
-  quality: save.quality,
-  snow: null,
-};
+const view = createView(document.getElementById('game'), TUNING, save.quality);
+const quality = createQualityControl(document.getElementById('btn-quality'), view, UI_TEXT, TUNING);
 const hud = createHud(document.getElementById('hud'), POWERUP_TYPES);
 const screens = createScreens(app);
 const endScreen = createEndScreen(app, UI_TEXT);
@@ -66,6 +59,7 @@ let crashLeft = 0;
 let lastMessage = -1;
 let lastCalmMessage = -1;
 let lastInputAt = 0;
+let needsDraw = true;
 let sceneTime = 0;
 let game = newGame();
 
@@ -77,13 +71,8 @@ function newGame() {
 }
 
 function layout() {
-  resizeCanvas(view.canvas);
-  const { width, height } = view.canvas;
-  resizeCamera(view.cam, width, height, TUNING.camera);
-  // Siluet her yeniden çizimde aynı görünsün diye sabit tohum.
-  view.backdrops.invalidate();
-  if (view.snow) resizeSnow(view.snow, width, height);
-  else view.snow = createSnow(TUNING.snow.count, width, height, createRng(TUNING.defaultSeed + 1));
+  layoutView(view, TUNING);
+  needsDraw = true;
   const landscape = isLandscape();
   screens.showRotate(landscape);
   if (landscape) pause();
@@ -102,6 +91,7 @@ function startRun() {
   hud.show(true);
   lastInputAt = sceneTime;
   feedback.onRunStart(game, save.bestScore, sceneTime);
+  quality.onRunStart();
 }
 
 // Menü'ye dönüşü getiren dokunuşun ikincisi (çift dokunma) koşuyu başlatmasın, seçiciyi de açmasın.
@@ -114,16 +104,10 @@ function showCharacterName() {
   document.getElementById('character-name').textContent = characterDef(save.selectedCharacter).name;
 }
 
-// Önizleme: karakter kartın ortasında, ayakları alt kenara yakın.
-function drawPreview(ctx, id, size, player) {
-  const ground = size * 0.92;
-  drawCharacter(ctx, id, size / 2, ground, ground, size / 2.3, player, 1, TUNING);
-}
-
 const characterSelect = createCharacterSelect(document.getElementById('select'), {
   characters: CHARACTERS,
   text: UI_TEXT,
-  drawPreview,
+  drawPreview: (ctx, id, size, player) => drawCharacterPreview(ctx, id, size, player, TUNING),
   onSelect(id) {
     save.selectedCharacter = id;
     storage.save(save);
@@ -210,17 +194,25 @@ function resume() {
   screens.showCountdown(true);
 }
 
+function toggleQuality(e) {
+  e.stopPropagation();
+  if (mode !== 'start' || sceneTime < startGuardUntil) return;
+  save.quality = quality.toggle();
+  storage.save(save);
+}
+
 function updateSoundButton() {
   const btn = document.getElementById('btn-sound');
   btn.textContent = save.soundOn ? UI_TEXT.soundOnIcon : UI_TEXT.soundOffIcon;
   btn.setAttribute('aria-label', UI_TEXT.soundLabel);
 }
 
-function tick(dt) {
+function tick(dt, rawDt) {
   sceneTime += dt;
   if (mode === 'running') {
     updateGame(game, dt, TUNING);
     feedback.onFrame(game, sceneTime, sceneTime - lastInputAt);
+    quality.sample(rawDt);
     if (game.crashed) {
       mode = 'crashed';
       crashLeft = TUNING.crashDelay;
@@ -242,8 +234,12 @@ function tick(dt) {
     // Başlangıç ekranında karakter yerinde nefes alır; yol akmaz.
     game.time = sceneTime;
   }
-  updateSnow(view.snow, dt, sceneTime, TUNING);
-  drawScene(view, game, TUNING, flags.debug);
+  // Duraklatmada son kare kalır: sahne boşuna yeniden çizilmez (yeniden boyutlanma hariç).
+  if (mode !== 'paused' || needsDraw) {
+    updateSnow(view.snow, dt, sceneTime, TUNING);
+    drawScene(view, game, TUNING, flags.debug);
+    needsDraw = false;
+  }
   hud.update(game.collected, game.distance, game.power);
   if (fps) fps.tick(dt);
 }
@@ -258,6 +254,7 @@ function bindUi() {
   // yeni görünen duraklat/ses butonuna düşmesin.
   document.getElementById('start').addEventListener('click', onStartTap);
   document.getElementById('btn-character').addEventListener('click', openCharacterSelect);
+  document.getElementById('btn-quality').addEventListener('click', toggleQuality);
   showCharacterName();
   document.getElementById('btn-pause').addEventListener('click', pause);
   document.getElementById('btn-resume').addEventListener('click', resume);
