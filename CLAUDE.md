@@ -202,3 +202,10 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
 - Normal oyunda tohum her koşuda rastgele; `?seed=N` ile sabitlenir. `?debug=1` modunda `window.__game()` ile durum okunabilir (otomatik test için).
 - Yatay mod uyarısı yalnızca dokunmatik cihazlarda (`pointer: coarse`) gösterilir; masaüstünde geliştirme için `#app` telefon oranında sınırlanır.
 - Skill'ler `.claude/skills/` altında, repoya girmez; `skills-lock.json` ile `npx skills install` komutuyla geri yüklenir.
+- Aşama 2 ölçeği: zıplama 2,4 m; EGO otobüsü stilize ve basık 2,0 m (zıplayıp üstüne çıkılır); Ankaray vagonu 3,2 m (yalnızca rampadan). Neden: CLAUDE.md "otobüse zıplayıp çık, vagona zıplanamaz" kuralı gerçek oranlarla sağlanamıyordu.
+- Zıplama yer çekimli (`v0 = 4h/T`, `g = 8h/T²`, kesin kinematik adım): otobüs üstüne konma, rampada tırmanma ve uçtan düşme tek modelle çözülür; düz zeminde süre/tepe değişmez.
+- Çarpışma örtüşmenin nasıl oluştuğuna göre: önden (z yeni) → çarpma; yandan (x yeni) → sürtünme, eski şeride geri itilme; dikey → alçak/yüksek engelde çarpma, otobüs/vagon/rampada konma. Z ekseni önceki kareden süpürülür (yüksek hızda tünelleme olmasın). Rampaya yandan girişte yüzey 0,3 m'den yüksekse sürtünme.
+- Adil spawner sıra tabanlı (`src/game/rows.js`): her sırada en az bir geçilebilir şerit, sıra arası `hız × (tepki 0,55 sn + 2 × şerit geçişi)`; uzun engeller şeridi sonraki sıralar için de kapatır; platform bitişinden sonra alçak/yüksek engel için iniş payı. Özellik testleri 300 tohum × 3 km; uçtan uca test botu 100 tohum × 3 km çarpmadan geçer.
+- Karşıdan gelen otobüs oyuncu 60 m yaklaşana kadar durur, sonra 8 m/sn gelir; spawner onu buluşma noktası hesaplanmış konuma koyar ve şeridini boşaltır.
+- Engeller arka uçlarının uzaklığına göre sıralanıp çizilir (kamera ortada olduğu için doğru sıra verir); liste önceden ayrılır, yerinde eklemeli sıralama.
+- Bitiş: çarpınca 0,7 sn donma + titreşim, sonra bitiş ekranı. Sonuç tek seferde hesaplanır/kaydedilir; kayıt alanları tip kontrolünden geçer.
