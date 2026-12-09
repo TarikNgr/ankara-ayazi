@@ -56,6 +56,7 @@ export const TUNING = {
     sidewalk: '#e8eef7',
     sidewalkShadow: '#b7c4da',
     lamp: '#ffcf7a',
+    lampPost: '#1d2033',
     lampGlow: 'rgba(255,190,100,0.25)',
     silhouette: '#2a2850',
     window: '#ffc56b',

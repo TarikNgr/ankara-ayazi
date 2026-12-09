@@ -195,3 +195,10 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
 - "Yokuş rampası" engel değil, otobüs/vagon üstüne çıkış rampasıdır. "Ankara soğuğu" engeli, oyun adıyla karışmasın diye ölümcül olmayan "Ayaz rüzgârı" alanı olarak tanımlandı.
 - "Dev anıt" reklam slotu "dev pano" olarak yeniden adlandırıldı; Anıtkabir bölgesinde reklam yok.
 - Dağıtım: önce web (PWA), sonra aynı kod Capacitor ile sarılıp Play Store ve App Store'a çıkar (Aşama 6). Neden: tek kod tabanı, hızlı test, yeniden yazım yok. Bu yüzden baştan: tüm yollar göreli (`./`), tüm depolama `storage.js`'ten geçer, service worker yalnızca web'de kaydedilir, platforma özgü işler (titreşim, yön kilidi, link açma) tek bir `src/engine/platform.js` modülünde toplanır.
+- Koordinat sistemi: `x` metre (şerit × `laneWidth`), `y` metre yükseklik, `dist` yol boyunca mutlak metre. Ekrana çizerken `z = dist - oyuncuMesafesi + camera.playerZ`, projeksiyon `scale = focal / z`.
+- Çizim kodu `src/render/` klasöründe (CLAUDE.md'deki `engine/` yerine): oyun mantığı DOM/canvas'tan ayrı kalsın ve Node'da test edilebilsin.
+- Testler: Node 22 yerleşik `node --test` (`npm test`), bağımlılık yok. Saf modüller (`engine/`, `game/`, `debug.js`) `window`/`document`'e dokunmaz.
+- Şerit genişliği 2,0 m ve kamera (yükseklik 5, playerZ 5, focalFactor 0.75): 3 şerit 390 px genişliğindeki telefona sığsın diye. Oynayarak `tuning.js`'ten ayarlanır.
+- Normal oyunda tohum her koşuda rastgele; `?seed=N` ile sabitlenir. `?debug=1` modunda `window.__game()` ile durum okunabilir (otomatik test için).
+- Yatay mod uyarısı yalnızca dokunmatik cihazlarda (`pointer: coarse`) gösterilir; masaüstünde geliştirme için `#app` telefon oranında sınırlanır.
+- Skill'ler `.claude/skills/` altında, repoya girmez; `skills-lock.json` ile `npx skills install` komutuyla geri yüklenir.

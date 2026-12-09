@@ -17,10 +17,10 @@ function drawShadow(ctx, px, groundY, s, player) {
   ctx.fill();
 }
 
-function drawLegs(ctx, px, footY, s, legLen, player, time) {
+function drawLegs(ctx, px, footY, s, legLen, player, time, colors) {
   const swing = player.state === 'run' ? Math.sin(time * 16) * 0.18 * s : 0;
   const tuck = player.state === 'jump' || player.state === 'fall' ? 0.4 : 1;
-  ctx.strokeStyle = '#5a3a1c';
+  ctx.strokeStyle = colors.legs;
   ctx.lineWidth = 0.09 * s;
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -115,7 +115,7 @@ function drawSimit(ctx, px, groundY, bodyY, s, player, time, tuning, def) {
     ctx.scale(1.2, 0.55);
     ctx.translate(-px, -bodyY);
   } else {
-    drawLegs(ctx, px, bodyY, s, legLen, player, time);
+    drawLegs(ctx, px, bodyY, s, legLen, player, time, def.colors);
   }
   const cy = bodyY - legLen * s - r;
   drawRing(ctx, px, cy, r, def.colors);

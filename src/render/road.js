@@ -70,7 +70,7 @@ export function drawLamps(ctx, cam, playerDist, tuning) {
       const x = side * xSide;
       if (!project(cam, x, 0, z, a) || !project(cam, x, w.lampHeight, z, b)) continue;
       const s = a.scale;
-      ctx.strokeStyle = '#1d2033';
+      ctx.strokeStyle = colors.lampPost;
       ctx.lineWidth = Math.max(1, 0.12 * s);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
