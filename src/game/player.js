@@ -1,12 +1,14 @@
 // Oyuncu durum makinesi: şerit geçişi ile dikey durum (koş/zıpla/in/kay) bağımsızdır,
 // böylece zıplarken veya kayarken de şerit değiştirilebilir.
+// Dikey hareket yer çekimli: otobüs üstüne konma, rampada tırmanma ve uçtan düşme tek modelle çözülür.
+// v0 ve g, düz zeminde zıplamanın süresi jumpDuration, tepesi jumpHeight olacak şekilde seçilir.
 
 const DONE = 0;
 const IGNORE = 1;
 const BUSY = 2;
 
 export function createPlayer() {
-  return { lane: 0, fromLane: 0, laneT: 1, x: 0, y: 0, state: 'run', stateT: 0, buffered: null };
+  return { lane: 0, fromLane: 0, laneT: 1, x: 0, prevX: 0, y: 0, vy: 0, grounded: true, state: 'run', stateT: 0, buffered: null };
 }
 
 function easeOut(t) {
@@ -31,14 +33,15 @@ function tryApply(p, action, tuning) {
     case 'right':
       return tryLane(p, 1, tuning);
     case 'up':
-      if (p.state === 'run' || p.state === 'slide') {
+      if (p.grounded) {
         p.state = 'jump';
-        p.stateT = 0;
+        p.vy = (4 * tuning.jumpHeight) / tuning.jumpDuration;
+        p.grounded = false;
         return DONE;
       }
       return BUSY;
     case 'down':
-      if (p.state === 'jump') {
+      if (!p.grounded && p.state === 'jump') {
         p.state = 'fall';
         return DONE;
       }
@@ -58,29 +61,59 @@ export function queueAction(p, action, tuning) {
   if (tryApply(p, action, tuning) === BUSY) p.buffered = action;
 }
 
-function land(p) {
-  p.y = 0;
+function land(p, surfaceY) {
+  p.y = surfaceY;
+  p.vy = 0;
+  p.grounded = true;
   p.state = 'run';
   p.stateT = 0;
 }
 
-export function updatePlayer(p, dt, tuning) {
-  if (p.laneT < 1) p.laneT = Math.min(1, p.laneT + dt / tuning.laneChangeDuration);
+// Yandan sürtünmede oyuncu eski şeridine geri döner; geçiş kaldığı yerden geri oynatılır.
+export function revertLane(p) {
+  const current = p.lane;
+  p.lane = p.fromLane;
+  p.fromLane = current;
+  p.laneT = 1 - p.laneT;
+}
+
+function updateAir(p, dt, tuning, surfaceY) {
+  if (p.state === 'fall') {
+    p.vy = -tuning.fastFallSpeed;
+    p.y += p.vy * dt;
+  } else {
+    // Sabit ivmede kesin adım: kare süresi değişse de zıplama tepesi ve süresi kaymaz.
+    const g = (8 * tuning.jumpHeight) / (tuning.jumpDuration * tuning.jumpDuration);
+    p.y += p.vy * dt - 0.5 * g * dt * dt;
+    p.vy -= g * dt;
+  }
+  if (p.vy <= 0 && p.y <= surfaceY) land(p, surfaceY);
+}
+
+function updateGround(p, dt, tuning, surfaceY) {
+  if (surfaceY < p.y - 1e-6) {
+    // Yüzey bitti (otobüsün ucu): düşmeye başla.
+    p.grounded = false;
+    p.state = 'jump';
+    p.vy = 0;
+    return;
+  }
+  p.y = surfaceY;
+  if (p.state === 'slide') {
+    p.stateT += dt;
+    if (p.stateT >= tuning.slideDuration) land(p, surfaceY);
+  }
+}
+
+// surfaceY: oyuncunun altındaki zemin yüksekliği (yol 0). laneScale: ayazda şerit geçişi yavaşlar.
+export function updatePlayer(p, dt, tuning, surfaceY = 0, laneScale = 1) {
+  p.prevX = p.x;
+  if (p.laneT < 1) p.laneT = Math.min(1, p.laneT + dt / (tuning.laneChangeDuration * laneScale));
   const lanePos = p.fromLane + (p.lane - p.fromLane) * easeOut(p.laneT);
   p.x = lanePos * tuning.laneWidth;
 
-  if (p.state === 'jump') {
-    p.stateT += dt;
-    const t = p.stateT / tuning.jumpDuration;
-    if (t >= 1) land(p);
-    else p.y = tuning.jumpHeight * 4 * t * (1 - t);
-  } else if (p.state === 'fall') {
-    p.y -= tuning.fastFallSpeed * dt;
-    if (p.y <= 0) land(p);
-  } else if (p.state === 'slide') {
-    p.stateT += dt;
-    if (p.stateT >= tuning.slideDuration) land(p);
-  }
+  if (p.grounded) updateGround(p, dt, tuning, surfaceY);
+  else updateAir(p, dt, tuning, surfaceY);
 
   if (p.buffered !== null && tryApply(p, p.buffered, tuning) !== BUSY) p.buffered = null;
 }

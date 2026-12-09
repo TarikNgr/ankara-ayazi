@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlayer, queueAction, updatePlayer } from '../src/game/player.js';
+import { createPlayer, queueAction, updatePlayer, revertLane } from '../src/game/player.js';
 import { TUNING } from '../src/config/tuning.js';
 
 const STEP = 1 / 120;
-function advance(p, seconds) {
-  for (let t = 0; t < seconds - 1e-9; t += STEP) updatePlayer(p, STEP, TUNING);
+function advance(p, seconds, surfaceY = 0, laneScale = 1) {
+  for (let t = 0; t < seconds - 1e-9; t += STEP) updatePlayer(p, STEP, TUNING, surfaceY, laneScale);
 }
 
 test('sağa kaydırınca 0,15 sn sonra sağ şeritte', () => {
@@ -92,4 +92,56 @@ test('zıplarken şerit değiştirilebilir', () => {
   advance(p, 0.2);
   assert.equal(p.lane, -1);
   assert.equal(p.state, 'jump');
+});
+
+test('zıplayıp 2 m yüksekliğindeki yüzeye konar', () => {
+  const p = createPlayer();
+  queueAction(p, 'up', TUNING);
+  advance(p, 0.05);
+  advance(p, 1, 2);
+  assert.equal(p.y, 2);
+  assert.equal(p.grounded, true);
+  assert.equal(p.state, 'run');
+});
+
+test('yüzeyin ucundan çıkınca düşer ve yola iner', () => {
+  const p = createPlayer();
+  p.y = 2;
+  advance(p, 0.02, 2);
+  advance(p, 0.02, 0);
+  assert.equal(p.grounded, false);
+  advance(p, 1, 0);
+  assert.equal(p.y, 0);
+  assert.equal(p.grounded, true);
+});
+
+test('rampada yüzeyi izleyerek yükselir', () => {
+  const p = createPlayer();
+  let surface = 0;
+  for (let i = 0; i < 40; i++) {
+    surface += 0.05;
+    updatePlayer(p, STEP, TUNING, surface, 1);
+  }
+  assert.ok(Math.abs(p.y - 2) < 1e-9);
+  assert.equal(p.grounded, true);
+});
+
+test('ayaz yavaşlatmasında şerit geçişi iki kat sürer', () => {
+  const p = createPlayer();
+  queueAction(p, 'right', TUNING);
+  advance(p, 0.16, 0, 2);
+  assert.ok(p.laneT < 1);
+  advance(p, 0.16, 0, 2);
+  assert.ok(Math.abs(p.x - TUNING.laneWidth) < 1e-9);
+});
+
+test('revertLane oyuncuyu eski şeridine geri götürür', () => {
+  const p = createPlayer();
+  queueAction(p, 'right', TUNING);
+  advance(p, 0.05);
+  revertLane(p);
+  assert.equal(p.lane, 0);
+  advance(p, 0.16);
+  assert.ok(Math.abs(p.x) < 1e-9);
+  assert.equal(p.laneT, 1);
 });
