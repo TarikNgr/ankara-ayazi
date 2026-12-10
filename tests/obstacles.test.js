@@ -5,6 +5,8 @@ import {
 } from '../src/game/obstacles.js';
 import { createPlayer } from '../src/game/player.js';
 import { TUNING } from '../src/config/tuning.js';
+import { OBSTACLE_TYPES } from '../src/config/obstacles.js';
+import { ZONES } from '../src/config/zones.js';
 
 function setup(typeId, lane, dist, height) {
   const pool = createObstaclePool(8);
@@ -127,4 +129,19 @@ test('placeObstacle ardışık sıra numarası verir ve reklam gösterimini sıf
   assert.equal(a, b);
   assert.equal(b.serial, 2);
   assert.equal(b.adSeen, false);
+});
+
+// Metro, Ankaray ile aynı kurallardadır (zıplanamaz, rampadan çıkılır); yalnızca görünüşü farklı.
+test('metro treni Ankaray ile aynı ölçü ve kurallarda', () => {
+  const { ankaray, metro } = OBSTACLE_TYPES;
+  assert.ok(metro, 'metro tanımlı');
+  for (const key of ['kind', 'length', 'height', 'width', 'rampChance', 'blocking']) assert.equal(metro[key], ankaray[key], key);
+});
+
+test('trenler gerçek hatlarına göre bölgelerde çıkar', () => {
+  const w = (id) => ZONES.find((z) => z.id === id).obstacleWeights;
+  assert.ok(w('kizilay').ankaray > 0 && w('kizilay').metro > 0);
+  assert.ok(w('ulus').metro > 0);
+  assert.equal(w('tunali').ankaray, undefined); // Tunalı'dan raylı hat geçmez
+  assert.equal(w('anitkabir').metro, undefined);
 });

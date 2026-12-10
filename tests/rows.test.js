@@ -102,13 +102,13 @@ test('rampasız vagon engelleyicidir, rampalı vagonun hemen önünde rampa vard
   let bare = 0;
   for (let seed = 1; seed <= SEEDS; seed++) {
     for (const row of generate(seed, TUNING.baseSpeed)) {
-      for (const e of row.entries.filter((x) => x.typeId === 'ankaray')) {
+      for (const e of row.entries.filter((x) => x.typeId === 'ankaray' || x.typeId === 'metro')) {
         const ramp = row.entries.find((x) => x.typeId === 'ramp' && x.lane === e.lane);
         if (ramp) {
           ramped++;
           assert.equal(e.blocking, false);
           assert.equal(ramp.dist + ramp.length, e.dist);
-          assert.equal(ramp.height, OBSTACLE_TYPES.ankaray.height);
+          assert.equal(ramp.height, OBSTACLE_TYPES[e.typeId].height);
         } else {
           bare++;
           assert.equal(e.blocking, true);

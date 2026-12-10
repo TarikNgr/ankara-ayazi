@@ -29,7 +29,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 
 | Parametre | Ne yapar |
 |---|---|
-| `?debug=1` | FPS sayacını, çarpışma kutularını ve klavye kontrolünü (oklar) açar. |
+| `?debug=1` | FPS sayacını ve çarpışma kutularını açar. Yön tuşları (ve WASD) her zaman çalışır. |
 | `?debug=1&hitbox=0` | Debug açık ama çarpışma kutuları gizli (temiz ekran görüntüsü için). |
 | `?seed=N` | Engel dizilimini sabitler; aynı durum tekrar üretilir. |
 | `?debug=1&zone=N` | Koşuyu N. bölgenin başından başlatır (0 = Kızılay, 7 = Anıtkabir yolu). |

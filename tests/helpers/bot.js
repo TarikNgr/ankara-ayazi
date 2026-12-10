@@ -45,7 +45,7 @@ function costOf(o, game, tuning) {
   if (o.kind === 'platform' && game.player.y >= o.height - 0.01 && o.dist <= game.distance) return COST.none;
   if (o.kind === 'low' || o.kind === 'high') return COST[o.kind];
   if (o.typeId === 'busParked') return COST.busParked;
-  if (o.typeId === 'ankaray' && game.obstacles.items.some((r) => r.active && r.kind === 'ramp' && r.lane === o.lane
+  if (o.kind === 'platform' && game.obstacles.items.some((r) => r.active && r.kind === 'ramp' && r.lane === o.lane
     && Math.abs(r.dist + r.length - o.dist) < 0.01)) return COST.ramp;
   return COST.blocked;
 }

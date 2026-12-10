@@ -46,8 +46,9 @@ const KEY_ACTIONS = {
   a: 'left', d: 'right', w: 'up', s: 'down',
 };
 
-// element üzerindeki dokunuşları dinler. Klavye yalnızca debug modunda açılır.
-export function attachInput(element, onAction, { threshold, keyboard }) {
+// element üzerindeki dokunuşları ve yön tuşlarını dinler. Klavye her zaman açık: bilgisayarda
+// test etmeyi kolaylaştırır, telefonda klavye olmadığı için etkisizdir.
+export function attachInput(element, onAction, { threshold }) {
   const tracker = createSwipeTracker(threshold);
 
   function onStart(e) {
@@ -69,7 +70,9 @@ export function attachInput(element, onAction, { threshold, keyboard }) {
     for (let i = 0; i < touches.length; i++) tracker.end(touches[i].identifier);
   }
   function onKey(e) {
-    const action = KEY_ACTIONS[e.key];
+    // Basılı tutmak tekrar üretmesin; Ctrl/Alt/Cmd kısayolları tarayıcıya kalsın.
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const action = KEY_ACTIONS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (action) {
       e.preventDefault();
       onAction(action);
@@ -80,13 +83,13 @@ export function attachInput(element, onAction, { threshold, keyboard }) {
   element.addEventListener('touchmove', onMove, { passive: false });
   element.addEventListener('touchend', onEnd);
   element.addEventListener('touchcancel', onEnd);
-  if (keyboard) window.addEventListener('keydown', onKey);
+  window.addEventListener('keydown', onKey);
 
   return function detach() {
     element.removeEventListener('touchstart', onStart);
     element.removeEventListener('touchmove', onMove);
     element.removeEventListener('touchend', onEnd);
     element.removeEventListener('touchcancel', onEnd);
-    if (keyboard) window.removeEventListener('keydown', onKey);
+    window.removeEventListener('keydown', onKey);
   };
 }

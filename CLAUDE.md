@@ -99,7 +99,7 @@ Karakter, bölge, engel, power-up, replik, reklam verisi ve oyun ayar sayıları
 | Engel | Nasıl geçilir |
 |---|---|
 | EGO otobüsü (duran veya karşıdan gelen) | Şerit değiştir ya da zıplayıp **üstüne çık**. Üstünde koşulur, üstteki toplanabilirler alınır, sonunda yere inilir. Ön yüzüne zıplamadan çarpmak oyunu bitirir. |
-| Ankaray vagonu | Uzun ve yüksektir, zıplanarak aşılmaz. Şerit değiştir ya da önündeki rampadan üstüne çık. |
+| Ankaray / metro vagonu | Uzun ve yüksektir, zıplanarak aşılmaz. Şerit değiştir ya da önündeki rampadan üstüne çık. |
 | Yokuş rampası | Engel değil, üstüne koşulur. Oyuncuyu otobüs/vagon üstü yüksekliğine taşır. |
 | Kuğulu Park kuğusu | Alçak engel, zıpla. |
 | İnşaat bariyeri (alçak) | Zıpla. |
@@ -258,3 +258,7 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
 - Görsel parti 2: her bölgenin kendine özgü, kodla çizilen silueti var (`src/render/skyline-*.js`, ortak parçalar `skyline-kit.js`); eski genel siluetler (castle/trees/tower/monument) kaldırıldı, `city` yedek. Renkler bölge paletinde; bir test her bölgenin siluetinin tekil olduğunu ve paletinde eksik renk olmadığını denetler.
   - Anıtkabir silueti yalnızca sütunlu anıt, basamaklar ve ağaçlardan oluşur; yazı, süs veya mizah yoktur.
   - AnkaraKart simgesi kırmızı kart, gökyüzü resim alanı, beyaz kavis ve temassız dalgadır; yazı, arma ve logo yoktur.
+- Görsel parti 3:
+  - Yön tuşları (ve WASD) debug olmadan da her zaman çalışır; basılı tutma tekrar etmez, Ctrl/Alt/Cmd kısayolları tarayıcıya bırakılır. Kullanıcı bilgisayarda test etmek istedi; telefonda klavye olmadığı için zararsızdır. `?debug=1` artık yalnızca FPS sayacını ve hitbox'ları açar.
+  - Ulus'taki atlı heykel, referans fotoğrafa göre gerçek oranlı at (kavisli boyun, bir ön ayağı kalkık) ve kalpaklı, paltolu binici olarak yeniden çizildi. Sade bronz siluettir, süs yoktur.
+  - İki tren var: Ankaray (krem gövde, turuncu-sarı şeritler) ve metro (açık gri gövde, kırmızı kapılar ve burun). İkisi aynı kurallardadır: 3,2 m yükseklik, zıplanamaz, rampadan çıkılır. Bölgeleri gerçek hatlara göredir: Kızılay'da ikisi, Ulus'ta metro. Logo ve yazı yoktur. Çizimleri `src/render/trains.js` içindedir.

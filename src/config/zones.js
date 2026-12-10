@@ -36,12 +36,12 @@ export const ZONES = [
       ledBase: '#16348c', ledCore: '#f2f7ff', ledBlob: '#6cc0ff', ledSide: '#2b4fae',
       ledAdBase: '#f6f3ea', ledAdSide: '#cfcabd', ledText: '#14172a', neon: '#ff2a55', neonCore: '#ff6f8a',
     },
-    obstacleWeights: { busParked: 3, busOncoming: 1, ankaray: 1.5, barrierLow: 2, barrierHigh: 2, crowd: 2.5, frost: 0.5 },
+    obstacleWeights: { busParked: 3, busOncoming: 1, ankaray: 0.9, metro: 0.9, barrierLow: 2, barrierHigh: 2, crowd: 2.5, frost: 0.5 },
   },
   {
     id: 'ulus', name: 'Ulus', skyline: 'ulus', background: 'ulus.webp', powerups: true, lines: true, calm: false,
     palette: { ...NIGHT, ...HISTORIC, skyMid: '#43305c', skyHorizon: '#e9a982', silhouette: '#2d2848' },
-    obstacleWeights: { busParked: 3, busOncoming: 1.5, barrierLow: 2, barrierHigh: 1.5, crowd: 2, frost: 0.6 },
+    obstacleWeights: { busParked: 3, busOncoming: 1.5, metro: 1, barrierLow: 2, barrierHigh: 1.5, crowd: 2, frost: 0.6 },
   },
   {
     id: 'kale', name: 'Kale Yamacı', skyline: 'kale', background: 'kale.webp', powerups: true, lines: true, calm: false,
