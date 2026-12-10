@@ -1,4 +1,4 @@
-// URL bayrakları: ?debug=1 (FPS, hitbox, klavye; &hitbox=0 kutuları gizler), ?seed=N (tekrarlanabilir dizilim),
+// URL bayrakları: ?debug=1 (FPS, hitbox; &hitbox=0 kutuları gizler), ?seed=N (tekrarlanabilir dizilim),
 // ?zone=N (yalnızca debug: koşu N. bölgenin başından başlar).
 function intParam(params, name) {
   const text = params.get(name);

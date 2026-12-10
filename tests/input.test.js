@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectSwipe, createSwipeTracker, isControlTarget } from '../src/engine/input.js';
+import { detectSwipe, createSwipeTracker, isControlTarget, attachInput } from '../src/engine/input.js';
 
 test('baskın eksene göre yön bulunur', () => {
   assert.equal(detectSwipe(40, 5, 30), 'right');
@@ -57,4 +57,22 @@ test('buton üstünde başlayan dokunuş kaydırma sayılmaz', () => {
   assert.equal(isControlTarget({ closest: (sel) => (sel === 'button' ? {} : null) }), true);
   assert.equal(isControlTarget({ closest: () => null }), false);
   assert.equal(isControlTarget(null), false);
+});
+
+// Bilgisayarda test için yön tuşları debug olmadan da çalışır (telefonda klavye yok, zararsız).
+test('yön tuşları debug olmadan da hareket üretir', () => {
+  const listeners = {};
+  const fakeTarget = () => ({ addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener(type) { delete listeners[type]; } });
+  const prevWindow = globalThis.window;
+  globalThis.window = fakeTarget();
+  try {
+    const actions = [];
+    const detach = attachInput(fakeTarget(), (a) => actions.push(a), { threshold: 30 });
+    for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'x']) listeners.keydown({ key, preventDefault() {} });
+    assert.deepEqual(actions, ['left', 'right', 'up', 'down']);
+    detach();
+    assert.equal(listeners.keydown, undefined);
+  } finally {
+    globalThis.window = prevWindow;
+  }
 });

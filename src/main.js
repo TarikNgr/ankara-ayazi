@@ -283,7 +283,7 @@ function bindUi() {
     if (mode !== 'running') return;
     queueAction(game.player, action, TUNING);
     feedback.onInput(game);
-  }, { threshold: TUNING.swipeThreshold, keyboard: flags.debug });
+  }, { threshold: TUNING.swipeThreshold });
 
   // iOS: ses bağlamı yalnızca bir kullanıcı dokunuşu içinde açılabilir.
   audio.setEnabled(save.soundOn);
