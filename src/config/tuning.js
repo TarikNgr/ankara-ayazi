@@ -112,10 +112,10 @@ export const TUNING = {
     billboardOffset: 300,
     buildingSpacing: 240,
     buildingOffset: 120,
-    sign: { width: 1.7, height: 0.9, bottom: 1.5, sideOffset: 0.85 },
+    sign: { width: 2, height: 1, bottom: 1.4, sideOffset: 0.85 },
     billboard: { width: 7, height: 3, bottom: 3.2, gap: 3.8, legWidth: 0.25 },
     building: { gap: 0.8, width: 6, depth: 12, height: 6.5, bannerBottom: 2.6, bannerTop: 3.6 },
-    busPanel: { top: 0.51, bottom: 0.6, inset: 0.1 },
+    busPanel: { top: 0.5, bottom: 0.72, inset: 0.12 }, // camın altı, stop lambalarının üstü
   },
 
   countdownSeconds: 3,
@@ -134,5 +134,13 @@ export const TUNING = {
     fogClear: 'rgba(143,166,200,0)',
     ground: '#7f8db0',
     groundNear: '#cdd7ea',
+    // Reklam dekoru: açık levha, koyu çerçeve; dükkân binası krem cephe + mavimsi gölge + sıcak vitrin.
+    adBoard: '#f6f1e6',
+    adText: '#1d2033',
+    adFrame: '#2a2e45',
+    adBuildingFront: '#e6d8bf',
+    adBuildingSide: '#9aa6c2',
+    adBuildingRoof: '#eef3fb',
+    adShopWindow: 'rgba(255,207,122,0.85)',
   },
 };
