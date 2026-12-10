@@ -5,6 +5,7 @@ import { ROADSIDE } from '../config/roadside.js';
 import { ZONES } from '../config/zones.js';
 import { facadeAt, propAt, hash01 } from '../game/roadside.js';
 import { PROP_DRAWERS } from './roadside-props.js';
+import { drawCafeFront } from './roadside-cafe.js';
 
 // Kaldırımın arkasındaki bina sırası / çam sırası ve kaldırım süsleri. Uzaktan yakına çizilir.
 const seg = { dist0: 0, dist1: 0, zoneIndex: 0, skip: false, ad: false, height: 0, variant: 0, seed: 0 };
@@ -47,6 +48,10 @@ function facade(ctx, cam, x0, x1, z0, z1, style, detail) {
     }
   }
   if (detail) drawSideBand(ctx, cam, x0, x1, h - 0.35, h, z0, z1, C.cornice);
+  if (style.cafe) {
+    const side = x0 > 0 ? 1 : -1;
+    drawCafeFront(ctx, cam, side > 0 ? x0 : x1, side, za, zb, seg.seed, seg.variant, detail, near);
+  }
 }
 
 // Karlı çam: gövde ve üç kat üçgen, her katın ucunda kar (Düşük kalitede iki kat, karsız).

@@ -270,3 +270,6 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
   - Düşük kalitede pencere bantları yarıya iner. Dikey ayaçlar, vitrin çerçevesi, silme ve süs ayrıntıları çizilmez. Çam iki katlı ve karsızdır, bölütte tektir.
   - 70 m'den uzakta pencere ve ayaç çizilmez, çünkü zaten piksel altıdır. Görüş sınırının son 30 m'sinde bölütler saydamlıkla belirir.
   - Dev pano ve reklam binası, bina bölütlerinin arasında uzaktan yakına çizilir (`between` geri çağrısı). Böylece önlerindeki binalar onları doğru derinlikte örter.
+- Görsel parti 5 (kullanıcı geri bildirimi):
+  - Kızılay'ın yol kenarı tek katlı dükkân ve büfe sırasıdır (`square` stili, en fazla 4,4 m), aralarda Güvenpark ağaçları vardır. Neden: kamera 5 m yüksekte olduğu için kamera boyundan alçak bina ufkun üstüne çıkmaz. Böylece LED ekran, LOVE neonu ve kuleler görünür kalır. Bir test bunu denetler.
+  - Tunalı'da binaların altı kafedir (`ROADSIDE.cafe`): yola uzanan renkli tente, önde masalı teras ve mantar ısıtıcı, tentenin üstünde kaldırıma dik tabela var. Tabela adları `CAFE_NAMES` listesinden gelir ve gerçek işletme adı değildir. Yazı yalnızca kameraya bakan yüzde çizilir. Uzakta yalnızca tente kalır; Düşük kalitede teras ve yazı çizilmez.

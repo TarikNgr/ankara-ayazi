@@ -102,3 +102,6 @@ export const LINES = {
   newRecord: ['Yeni rekor! *Ayaz* da alkışlıyor.', 'Rekor kırıldı, *çaylar* benden!', 'Bu skor *Kızılay*’a yazılır!'],
   idle: ['Dondun mu? *Kaydır* biraz!', 'Ayazda durmak yok, *hareket*!', 'Ellerin cebinde mi? *Çıkar* da kaydır.'],
 };
+
+// Tunalı'daki kafe tabelaları (en fazla 10 karakter). Gerçek işletme adı değildir.
+export const CAFE_NAMES = ['KAFE', 'KAHVE', 'PASTANE', 'ÇAY EVİ', 'BÖREKÇİ', 'DEMLİK', 'AYAZ KAFE', 'SALEP', 'WAFFLE', 'TOSTÇU'];

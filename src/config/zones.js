@@ -29,7 +29,7 @@ const MODERN = {
 export const ZONES = [
   {
     id: 'kizilay', name: 'Kızılay', skyline: 'kizilay', background: 'kizilay.webp', powerups: true, lines: true, calm: false, led: true,
-    roadside: { style: 'city', props: { simitci: 3, cayOcagi: 2, durak: 2, karYigini: 2, bank: 1 } },
+    roadside: { style: 'square', props: { simitci: 3, cayOcagi: 2, durak: 2, karYigini: 2, bank: 1 } },
     // Kızılay'a özel tonlar: mavi cam kule, AVM cephesi, LED ekran ve kırmızı neon.
     palette: {
       ...NIGHT,
