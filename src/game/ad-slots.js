@@ -1,0 +1,108 @@
+import { zoneIndexAt } from './zones.js';
+
+// Yol kenarı reklam slotları lambalar gibi mesafeden türetilir: havuz ya da spawner gerekmez,
+// aynı mesafe her zaman aynı slotu (ve aynı reklamı) verir.
+export const ROADSIDE_KINDS = ['tabela', 'pano', 'bina'];
+
+// Tabela iki lambanın ortasına denk gelir ki direkler üst üste binmesin.
+export function signDist(i, tuning) {
+  const lamp = tuning.world.lampSpacing;
+  return Math.floor((i * tuning.ads.signSpacing) / lamp) * lamp + lamp / 2;
+}
+
+// Sağ/sol sırayla: yolun iki yanı da dolu görünsün.
+export function signSide(i) {
+  return i % 2 ? -1 : 1;
+}
+
+export function billboardDist(i, tuning) {
+  return i * tuning.ads.billboardSpacing + tuning.ads.billboardOffset;
+}
+
+export function buildingDist(i, tuning) {
+  return i * tuning.ads.buildingSpacing + tuning.ads.buildingOffset;
+}
+
+export function slotDist(kind, i, tuning) {
+  if (kind === 'tabela') return signDist(i, tuning);
+  if (kind === 'pano') return billboardDist(i, tuning);
+  return buildingDist(i, tuning);
+}
+
+function spacingOf(kind, tuning) {
+  if (kind === 'tabela') return tuning.ads.signSpacing;
+  if (kind === 'pano') return tuning.ads.billboardSpacing;
+  return tuning.ads.buildingSpacing;
+}
+
+// d'ye eşit ya da ondan sonraki ilk slotun indeksi. Tahminden bir geri başlanır; tabela lamba
+// ızgarasına yuvarlandığı için tahmin en fazla bir adım şaşar.
+function firstIndexFrom(kind, d, tuning) {
+  let i = Math.max(0, Math.floor(d / spacingOf(kind, tuning)) - 1);
+  while (slotDist(kind, i, tuning) < d) i++;
+  return i;
+}
+
+// [fromDist, toDist] aralığındaki slot indeksleri out.first..out.last (boşsa last < first).
+export function slotRange(kind, fromDist, toDist, tuning, out) {
+  out.first = firstIndexFrom(kind, fromDist, tuning);
+  out.last = firstIndexFrom(kind, toDist, tuning);
+  if (slotDist(kind, out.last, tuning) > toDist) out.last--;
+  return out;
+}
+
+function isBus(o) {
+  return o.typeId === 'busParked' || o.typeId === 'busOncoming';
+}
+
+// Gösterim: slot görüş mesafesine (drawDistance) ilk girdiğinde, gösterdiği reklam için bir kez.
+// Varsayılan metin ve Anıtkabir (book null döndürür) sayılmaz.
+export function createAdTracker(book, tuning) {
+  const last = { tabela: -1, pano: -1, bina: -1 };
+  let counts = {};
+
+  function count(ad) {
+    if (!ad) return;
+    counts[ad.id] = (counts[ad.id] ?? 0) + 1;
+  }
+
+  return {
+    // fromDist'ten önceki slotlar sayılmış kabul edilir (koşu başı ya da debug bölge atlaması).
+    reset(fromDist = 0) {
+      for (const kind of ROADSIDE_KINDS) last[kind] = firstIndexFrom(kind, fromDist, tuning) - 1;
+    },
+    update(game) {
+      const horizon = game.distance + tuning.camera.drawDistance;
+      for (let k = 0; k < ROADSIDE_KINDS.length; k++) {
+        const kind = ROADSIDE_KINDS[k];
+        for (let i = last[kind] + 1; ; i++) {
+          const d = slotDist(kind, i, tuning);
+          if (d > horizon) break;
+          count(book.pick(zoneIndexAt(d, tuning), kind, i));
+          last[kind] = i;
+        }
+      }
+      const items = game.obstacles.items;
+      for (let i = 0; i < items.length; i++) {
+        const o = items[i];
+        if (!o.active || o.adSeen || !isBus(o) || o.dist > horizon) continue;
+        o.adSeen = true;
+        count(book.pick(zoneIndexAt(o.dist, tuning), 'otobus', o.serial));
+      }
+    },
+    countSponsor(ad) {
+      count(ad);
+    },
+    // Birikenleri verir ve sıfırlar: kayda eklenen sayı bir daha eklenmesin.
+    take() {
+      const out = counts;
+      counts = {};
+      return out;
+    },
+  };
+}
+
+export function mergeImpressions(save, counts) {
+  for (const id of Object.keys(counts)) save.adImpressions[id] = (save.adImpressions[id] ?? 0) + counts[id];
+  return save;
+}

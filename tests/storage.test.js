@@ -72,3 +72,14 @@ test('içinde metin olmayan dizi varsayılana düşer', () => {
   const save = createStorage(memoryBackend('{"unlocked":["simit",3]}')).load();
   assert.deepEqual(save.unlocked, ['simit', 'armut']);
 });
+
+test('adImpressions: düz nesne ve negatif olmayan tam sayılar korunur, bozuksa sıfırlanır', () => {
+  const load = (v) => createStorage(memoryBackend(JSON.stringify({ bestScore: 7, adImpressions: v }))).load();
+  assert.deepEqual(load({ a: 3, b: 0 }).adImpressions, { a: 3, b: 0 });
+  for (const bad of [[1], { a: -1 }, { a: '2' }, { a: 1.5 }, null, 'x']) {
+    const save = load(bad);
+    assert.deepEqual(save.adImpressions, {});
+    assert.equal(save.bestScore, 7);
+  }
+  assert.deepEqual(defaultSave().adImpressions, {});
+});

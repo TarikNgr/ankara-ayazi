@@ -116,3 +116,15 @@ test('ayaz alanı içinde frostAt true, dışında false, çarpışma üretmez',
   check(pool, p, 99);
   assert.equal(check(pool, p, 101, 99), null);
 });
+
+test('placeObstacle ardışık sıra numarası verir ve reklam gösterimini sıfırlar', async () => {
+  const { createObstaclePool, placeObstacle } = await import('../src/game/obstacles.js');
+  const pool = createObstaclePool(4);
+  const a = placeObstacle(pool, 'busParked', 0, 10);
+  a.adSeen = true;
+  pool.release(a);
+  const b = placeObstacle(pool, 'busParked', 0, 20);
+  assert.equal(a, b);
+  assert.equal(b.serial, 2);
+  assert.equal(b.adSeen, false);
+});
