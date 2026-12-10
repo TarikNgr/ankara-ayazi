@@ -40,12 +40,48 @@ function drawTea(ctx, x, y, s, time) {
 // Stilize ulaşım kartı; gerçek kart tasarımı/logosu kopyalanmaz.
 export function drawCardIcon(ctx, x, y, w) {
   const h = w * 0.62;
+  const x0 = x - w / 2;
+  const y0 = y - h / 2;
+  const r = h * 0.14;
   ctx.fillStyle = CARD.body;
-  ctx.fillRect(x - w / 2, y - h / 2, w, h);
-  ctx.fillStyle = CARD.stripe;
-  ctx.fillRect(x - w / 2, y - h * 0.18, w, h * 0.16);
-  ctx.fillStyle = CARD.chip;
-  ctx.fillRect(x - w * 0.36, y + h * 0.08, w * 0.2, h * 0.24);
+  ctx.beginPath();
+  ctx.moveTo(x0 + r, y0);
+  ctx.arcTo(x0 + w, y0, x0 + w, y0 + h, r);
+  ctx.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
+  ctx.arcTo(x0, y0 + h, x0, y0, r);
+  ctx.arcTo(x0, y0, x0 + w, y0, r);
+  ctx.fill();
+  // Resim alanı: sol üstte kavisli kenarlı gökyüzü, altta yeşil şerit.
+  ctx.fillStyle = CARD.sky;
+  ctx.beginPath();
+  ctx.moveTo(x0 + r, y0 + h * 0.06);
+  ctx.lineTo(x0 + w * 0.62, y0 + h * 0.06);
+  ctx.quadraticCurveTo(x0 + w * 0.5, y0 + h * 0.75, x0 + w * 0.06, y0 + h * 0.94);
+  ctx.lineTo(x0 + w * 0.04, y0 + h * 0.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = CARD.ground;
+  ctx.fillRect(x0 + w * 0.05, y0 + h * 0.62, w * 0.3, h * 0.12);
+  ctx.fillStyle = CARD.cloud;
+  ctx.beginPath();
+  ctx.arc(x0 + w * 0.22, y0 + h * 0.3, h * 0.1, 0, TAU);
+  ctx.arc(x0 + w * 0.32, y0 + h * 0.28, h * 0.13, 0, TAU);
+  ctx.fill();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = CARD.swoosh;
+  ctx.lineWidth = h * 0.08;
+  ctx.beginPath();
+  ctx.moveTo(x0 + w * 0.7, y0 + h * 0.08);
+  ctx.quadraticCurveTo(x0 + w * 0.6, y0 + h * 0.8, x0 + w * 0.12, y0 + h * 0.97);
+  ctx.stroke();
+  // Temassız ödeme dalgaları (genel simge).
+  ctx.strokeStyle = CARD.wave;
+  ctx.lineWidth = h * 0.05;
+  ctx.beginPath();
+  ctx.arc(x0 + w * 0.76, y0 + h * 0.5, h * 0.12, -0.7, 0.7);
+  ctx.moveTo(x0 + w * 0.76 + Math.cos(-0.7) * h * 0.22, y0 + h * 0.5 + Math.sin(-0.7) * h * 0.22);
+  ctx.arc(x0 + w * 0.76, y0 + h * 0.5, h * 0.22, -0.7, 0.7);
+  ctx.stroke();
 }
 
 // Sade güneş kursu: daire + ışınlar (müze eserinin birebir kopyası değil, sembol).

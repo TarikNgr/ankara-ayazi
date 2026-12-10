@@ -7,7 +7,8 @@ export const POWERUP_TYPES = {
   },
   card: {
     name: 'AnkaraKart', effect: 'magnet', duration: 10, weight: 1,
-    colors: { body: '#e86a2c', stripe: '#ffd27a', chip: '#f3e1a0', text: '#ffffff' },
+    // Kırmızı kart, solda mavi gökyüzü resim alanı, beyaz kavis ve temassız dalga; yazı/arma yok.
+    colors: { body: '#d8282f', sky: '#3f78c8', cloud: '#e6f1ff', ground: '#4f9a4a', swoosh: '#ffffff', wave: '#ffffff' },
   },
   sun: {
     name: 'Hitit Güneşi', effect: 'rocket', duration: 5, weight: 0.7,

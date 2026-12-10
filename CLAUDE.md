@@ -255,3 +255,6 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
 - Kalabalıktaki kişiler, engelin sıra numarasından türetilen deterministik çeşitlilikle çizilir.
 - Kamera otobüs ya da vagon üstünde oyuncuyla birlikte yükselir: bastığı yüksekliğin %90'ı kadar, üstel yumuşatmayla. Zıplamaları izlemez. Neden: sabit 5 m'lik kamera vagon (3,2 m) üstünde çatıya yaklaşıyordu ve görüntü "yakınlaşıp çöküyor" gibi görünüyordu (kullanıcı iPhone'da bildirdi).
 - `sw.js` içindeki önbellek listesi `node tools/precache.mjs` ile yeniden üretilir.
+- Görsel parti 2: her bölgenin kendine özgü, kodla çizilen silueti var (`src/render/skyline-*.js`, ortak parçalar `skyline-kit.js`); eski genel siluetler (castle/trees/tower/monument) kaldırıldı, `city` yedek. Renkler bölge paletinde; bir test her bölgenin siluetinin tekil olduğunu ve paletinde eksik renk olmadığını denetler.
+  - Anıtkabir silueti yalnızca sütunlu anıt, basamaklar ve ağaçlardan oluşur; yazı, süs veya mizah yoktur.
+  - AnkaraKart simgesi kırmızı kart, gökyüzü resim alanı, beyaz kavis ve temassız dalgadır; yazı, arma ve logo yoktur.
