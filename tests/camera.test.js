@@ -39,3 +39,25 @@ test('otobüsten inince kamera yere döner', () => {
   run(g, 1.5);
   assert.ok(g.cameraLift < 0.05);
 });
+
+import { createPowerState } from '../src/game/powerups.js';
+
+function rocketGame(lift, ground, y, timeLeft) {
+  const power = createPowerState();
+  power.type = 'sun';
+  power.duration = 5;
+  power.timeLeft = timeLeft;
+  return { cameraLift: lift, cameraGround: ground, power, player: { y, grounded: false } };
+}
+
+test('otobüs üstünde roket başlarken kamera bir karede düşmez', () => {
+  const g = rocketGame(1.8, 2, 0.05, 5);
+  updateCameraLift(g, 1 / 60, TUNING);
+  assert.ok(g.cameraLift > 1.5, `${g.cameraLift}`);
+});
+
+test('roket vagon üstüne inerken kamera aşağı dalmaz', () => {
+  const g = rocketGame(3.0, 0, 3.25, 0.02);
+  updateCameraLift(g, 1 / 60, TUNING);
+  assert.ok(g.cameraLift > 2.8, `${g.cameraLift}`);
+});
