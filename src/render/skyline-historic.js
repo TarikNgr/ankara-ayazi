@@ -3,53 +3,114 @@ import { blockRow, hill, litWindows, flag, roundTree } from './skyline-kit.js';
 // Ulus ve Kale yamacı siluetleri (referans: Ulus meydanındaki atlı heykel ve çarşı binası,
 // kayalık tepe üstündeki surlar ve kırmızı çatılı eski evler). Saygılı, mizahsız, uzaktan.
 
-// Kaide üstünde atlı heykel: açık taş kaide, koyu bronz figür. Yalnızca siluet, ayrıntı yok.
-function equestrian(ctx, cx, base, u, p) {
-  // Kaide: geniş taban, yukarı daralan gövde, üstte silme.
+// Kaide üstünde atlı heykel (referans: Ulus'taki anıt): sola bakan, bir ön ayağı kalkık yürüyen at;
+// üstünde kalpaklı, paltolu, dik oturan binici. Uzaktan görülen sade bronz siluet; ayrıntı ve süs yok.
+function pedestal(ctx, cx, base, u, p) {
   ctx.fillStyle = p.stone;
-  ctx.fillRect(cx - 2.4 * u, base - 0.5 * u, 4.8 * u, 0.5 * u);
+  ctx.fillRect(cx - 2.6 * u, base - 0.45 * u, 5.2 * u, 0.45 * u);
+  ctx.fillRect(cx - 2.2 * u, base - 0.85 * u, 4.4 * u, 0.42 * u);
   ctx.beginPath();
-  ctx.moveTo(cx - 1.8 * u, base - 0.5 * u);
-  ctx.lineTo(cx - 1.5 * u, base - 4.4 * u);
-  ctx.lineTo(cx + 1.5 * u, base - 4.4 * u);
-  ctx.lineTo(cx + 1.8 * u, base - 0.5 * u);
+  ctx.moveTo(cx - 1.75 * u, base - 0.85 * u);
+  ctx.lineTo(cx - 1.55 * u, base - 4.3 * u);
+  ctx.lineTo(cx + 1.55 * u, base - 4.3 * u);
+  ctx.lineTo(cx + 1.75 * u, base - 0.85 * u);
   ctx.closePath();
   ctx.fill();
-  ctx.fillRect(cx - 1.75 * u, base - 4.75 * u, 3.5 * u, 0.4 * u);
+  ctx.fillRect(cx - 1.8 * u, base - 4.7 * u, 3.6 * u, 0.42 * u);
   ctx.fillStyle = p.stoneShade;
-  ctx.fillRect(cx + 0.6 * u, base - 4.3 * u, 0.9 * u, 3.8 * u);
-  const top = base - 4.75 * u;
-  ctx.fillStyle = p.bronze;
-  // At gövdesi, boyun ve baş.
+  ctx.fillRect(cx + 0.7 * u, base - 4.28 * u, 0.85 * u, 3.4 * u);
+}
+
+// Bacak: üst kısım kalın, diz/topuktan sonra ince; yuvarlak uçlu çizgilerle.
+function limb(ctx, x0, y0, x1, y1, x2, y2, w0, w1) {
+  ctx.lineWidth = w0;
   ctx.beginPath();
-  ctx.ellipse(cx, top - 1.55 * u, 1.25 * u, 0.55 * u, 0, 0, Math.PI * 2);
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+  ctx.lineWidth = w1;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+
+function horse(ctx) {
+  ctx.beginPath();
+  ctx.moveTo(-1.15, -1.55);
+  ctx.bezierCurveTo(-1.45, -1.75, -1.5, -2.2, -1.35, -2.5); // göğüs
+  ctx.bezierCurveTo(-1.45, -2.75, -1.65, -2.9, -1.85, -2.92); // boynun önü
+  ctx.lineTo(-2.28, -2.58); // çene
+  ctx.quadraticCurveTo(-2.58, -2.6, -2.58, -2.78); // burun
+  ctx.lineTo(-2.5, -2.92);
+  ctx.bezierCurveTo(-2.35, -3.15, -2.15, -3.35, -2.0, -3.45); // alın
+  ctx.lineTo(-1.98, -3.72); // kulak
+  ctx.lineTo(-1.84, -3.47);
+  ctx.bezierCurveTo(-1.5, -3.3, -1.0, -2.8, -0.6, -2.45); // yele, omuz
+  ctx.bezierCurveTo(-0.2, -2.3, 0.4, -2.3, 0.9, -2.4); // sırt
+  ctx.bezierCurveTo(1.25, -2.45, 1.52, -2.25, 1.5, -1.95); // sağrı
+  ctx.bezierCurveTo(1.5, -1.7, 1.35, -1.55, 1.15, -1.5);
+  ctx.bezierCurveTo(0.5, -1.35, -0.5, -1.35, -1.15, -1.55); // karın
   ctx.fill();
+  // Ön bacaklardan biri dizden bükülü ve havada (yürüyüş), diğerleri yerde.
+  limb(ctx, -0.95, -1.55, -1.0, -0.75, -0.98, 0, 0.3, 0.15);
+  limb(ctx, -1.2, -1.6, -1.5, -1.0, -1.3, -0.62, 0.3, 0.15);
+  limb(ctx, 1.05, -1.65, 1.32, -0.8, 1.2, 0, 0.38, 0.15);
+  limb(ctx, 0.75, -1.6, 0.95, -0.8, 0.85, 0, 0.34, 0.15);
+  // Kuyruk.
+  ctx.lineWidth = 0.18;
   ctx.beginPath();
-  ctx.moveTo(cx - 0.9 * u, top - 1.8 * u);
-  ctx.lineTo(cx - 1.45 * u, top - 2.9 * u);
-  ctx.lineTo(cx - 1.95 * u, top - 2.75 * u);
-  ctx.lineTo(cx - 1.75 * u, top - 2.45 * u);
-  ctx.lineTo(cx - 1.25 * u, top - 1.4 * u);
+  ctx.moveTo(1.45, -2.15);
+  ctx.bezierCurveTo(1.85, -1.95, 1.78, -1.25, 1.66, -0.9);
+  ctx.stroke();
+}
+
+function rider(ctx) {
+  // Binici eyerin üstünden biraz büyütülür: uzaktan da at kadar okunabilsin.
+  ctx.save();
+  ctx.translate(0.1, -2.3);
+  ctx.scale(1.18, 1.18);
+  ctx.translate(-0.1, 2.3);
+  // Bacak: kalçadan dize, dizden üzengiye.
+  limb(ctx, 0.12, -2.45, -0.3, -2.0, -0.18, -1.55, 0.26, 0.18);
+  // Palto: omuzdan atın sırtına doğru genişleyen gövde.
+  ctx.beginPath();
+  ctx.moveTo(-0.28, -2.32);
+  ctx.lineTo(-0.14, -3.25);
+  ctx.lineTo(0.3, -3.25);
+  ctx.lineTo(0.55, -2.18);
   ctx.closePath();
   ctx.fill();
-  // Bacaklar (biri hafif önde), kuyruk.
-  const legW = 0.2 * u;
-  ctx.fillRect(cx - 0.95 * u, top - 1.2 * u, legW, 1.2 * u);
-  ctx.fillRect(cx - 0.55 * u, top - 1.2 * u, legW, 1.2 * u);
-  ctx.fillRect(cx + 0.55 * u, top - 1.2 * u, legW, 1.2 * u);
-  ctx.fillRect(cx + 0.9 * u, top - 1.2 * u, legW, 1.2 * u);
+  // Dizginleri tutan kol.
+  limb(ctx, -0.02, -3.12, -0.3, -2.72, -0.62, -2.66, 0.18, 0.14);
+  // Boyun, baş ve yukarı doğru hafif genişleyen kalpak.
+  ctx.fillRect(0.0, -3.38, 0.16, 0.16);
   ctx.beginPath();
-  ctx.moveTo(cx + 1.2 * u, top - 1.75 * u);
-  ctx.quadraticCurveTo(cx + 1.75 * u, top - 1.3 * u, cx + 1.55 * u, top - 0.7 * u);
-  ctx.lineTo(cx + 1.35 * u, top - 0.75 * u);
-  ctx.quadraticCurveTo(cx + 1.45 * u, top - 1.3 * u, cx + 1.1 * u, top - 1.55 * u);
+  ctx.arc(0.08, -3.5, 0.17, 0, Math.PI * 2);
   ctx.fill();
-  // Binici: gövde, baş, kalpak.
-  ctx.fillRect(cx - 0.3 * u, top - 3.0 * u, 0.6 * u, 1.2 * u);
   ctx.beginPath();
-  ctx.arc(cx, top - 3.25 * u, 0.26 * u, 0, Math.PI * 2);
+  ctx.moveTo(-0.1, -3.58);
+  ctx.lineTo(-0.13, -3.86);
+  ctx.lineTo(0.29, -3.86);
+  ctx.lineTo(0.26, -3.58);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillRect(cx - 0.3 * u, top - 3.6 * u, 0.6 * u, 0.25 * u);
+  ctx.restore();
+}
+
+function equestrian(ctx, cx, base, u, p) {
+  pedestal(ctx, cx, base, u, p);
+  // Figür heykel birimiyle çizilir (1 birim = u piksel); çizgi kalınlıkları da bu birimdedir.
+  ctx.save();
+  ctx.translate(cx, base - 4.7 * u);
+  ctx.scale(u, u);
+  ctx.fillStyle = p.bronze;
+  ctx.strokeStyle = p.bronze;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  horse(ctx);
+  rider(ctx);
+  ctx.restore();
 }
 
 // Çarşı binası: kolonlu alt kat, düz cephe, çatı kenarında kubbemsi kemer.
@@ -72,7 +133,7 @@ export function ulus(ctx, W, H, p, rng, detail) {
   blockRow(ctx, W, H, p, rng, detail, 1.1);
   market(ctx, W * 0.62, W * 0.95, H, H * 0.72, p, rng, detail);
   flag(ctx, W * 0.66, H * 0.72, H * 0.13, H * 0.05, p.flagRed, p.flagWhite, p.pole);
-  // Sonbahar ağaçları meydanın iki yanında.
+  // Meydanın kenarındaki ağaçlar.
   for (let x = W * 0.03; x < W * 0.22; x += 9) roundTree(ctx, x, H, 6 + rng.next() * 3, p.trees);
   equestrian(ctx, W * 0.36, H, H * 0.052, p);
 }

@@ -2,7 +2,7 @@
 // VERSION, src/version.js ile aynı olmalı (test denetler). Tarayıcı SW'yi yalnızca bu dosyanın
 // baytları değişince günceller; sürüm burada yazılı olduğundan her sürüm artışı güncelleme demektir.
 // Yeni bir dosya eklenince PRECACHE'e de eklenmeli; tests/pwa.test.js eksik/fazla dosyayı yakalar.
-const VERSION = '0.5.2';
+const VERSION = '0.5.3';
 const PREFIX = 'ankara-ayazi-';
 const CACHE = PREFIX + VERSION;
 const ADS = new URL('./assets/ads/ads.json', self.location.href).href;
