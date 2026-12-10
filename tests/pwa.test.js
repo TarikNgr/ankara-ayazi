@@ -44,3 +44,49 @@ test('index.html manifest ve ikonlara bağlı', () => {
   assert.match(html, /rel="apple-touch-icon" href="\.\/assets\/icons\/apple-touch-icon\.png"/);
   assert.match(html, /rel="icon"/);
 });
+
+import { readdirSync, statSync } from 'node:fs';
+import { shouldRegisterSw } from '../src/engine/sw-register.js';
+
+test('service worker yalnızca yayında kaydedilir', () => {
+  const ok = (url, native = false) => shouldRegisterSw(new URL(url), native);
+  assert.equal(ok('https://tarikngr.github.io/ankara-ayazi/'), true);
+  assert.equal(ok('http://localhost:8000/'), false);
+  assert.equal(ok('http://127.0.0.1:8000/'), false);
+  assert.equal(ok('http://localhost:8000/?sw=1'), true);
+  assert.equal(ok('http://192.168.1.5:8000/'), false);
+  assert.equal(ok('https://10.0.0.2/'), false);
+  assert.equal(ok('https://192.168.1.5/?sw=1'), true);
+  assert.equal(ok('http://ornek.com/'), false);
+  assert.equal(ok('https://ornek.com/?nosw=1'), false);
+  assert.equal(ok('https://ornek.com/', true), false);
+});
+
+function walk(dir, ext) {
+  const out = [];
+  for (const name of readdirSync(new URL(dir, root))) {
+    const rel = `${dir}${name}`;
+    if (statSync(new URL(rel, root)).isDirectory()) out.push(...walk(`${rel}/`, ext));
+    else if (name.endsWith(ext)) out.push(`./${rel}`);
+  }
+  return out;
+}
+
+test('önbellek listesi repodaki dosyalarla aynı', () => {
+  const sw = read('sw.js').toString();
+  const list = JSON.parse(/const PRECACHE = (\[[\s\S]*?\]);/.exec(sw)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
+  const expected = [
+    './', './index.html', './styles.css', './manifest.json', './assets/ads/ads.json',
+    ...walk('src/', '.js'), ...walk('assets/fonts/', '.woff2'), ...walk('assets/icons/', '.png'),
+  ];
+  assert.deepEqual([...list].sort(), [...expected].sort());
+});
+
+test('styles.css her fontu yerelden yükler, Google Fonts yok', () => {
+  const css = read('styles.css').toString();
+  const fonts = walk('assets/fonts/', '.woff2');
+  assert.equal(fonts.length, 12);
+  for (const f of fonts) assert.ok(css.includes(f.replace('./', '')), f);
+  assert.ok(existsSync(new URL('assets/fonts/OFL.txt', root)));
+  assert.doesNotMatch(css + read('index.html').toString(), /fonts\.googleapis|fonts\.gstatic/);
+});

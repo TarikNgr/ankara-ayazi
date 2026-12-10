@@ -9,7 +9,8 @@ import { getFlags, createFpsMeter } from './debug.js';
 import { createStorage, getBrowserBackend } from './engine/storage.js';
 import { createLoop } from './engine/loop.js';
 import { attachInput } from './engine/input.js';
-import { vibrate } from './engine/platform.js';
+import { vibrate, isNative } from './engine/platform.js';
+import { registerSw } from './engine/sw-register.js';
 import { createAudio } from './engine/audio.js';
 import { createLineDirector } from './game/line-director.js';
 import { createGame, updateGame } from './game/game.js';
@@ -312,5 +313,6 @@ if (flags.debug) {
 }
 bindUi();
 ads.load();
+registerSw(VERSION, isNative());
 layout();
 createLoop(tick, TUNING.maxDt).start();
