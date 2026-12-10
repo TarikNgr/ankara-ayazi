@@ -9,6 +9,11 @@ export const ROADSIDE = {
   floorHeight: 3.2,
   pierCount: 4, // pencere bantlarını bölen dikey cephe ayaçları (bölüt başına)
   pierWidth: 0.7,
+  lodDistance: 70, // bundan uzakta pencere bantları ve ayaçlar zaten piksel altıdır, çizilmez
+  fadeDistance: 30, // görüş sınırına yaklaşan son bölütler bu mesafede saydamlıkla belirir
+  gapTree: { chance: 0.6, offset: 3, height: 6 }, // binalar arası boşluktaki ağaç
+  treeSpread: 4, // çamların kaldırımdan geriye dağılımı
+  flagPole: { height: 9, size: 1.1 },
   adMargin: 7, // dev panonun iki yanında boş bırakılan mesafe
   propSpacing: 18, // lamba aralığıyla aynı ızgara
   propOffset: 4.5, // lamba ve tabelaların arasına düşsün

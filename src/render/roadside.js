@@ -26,16 +26,18 @@ function facade(ctx, cam, x0, x1, z0, z1, style, detail) {
   const zb = z1 - 0.4;
   const fh = ROADSIDE.floorHeight;
   if (style.shop) {
-    drawSideBand(ctx, cam, x0, x1, 0.4, 2.4, za, zb, C.shopFrame);
+    if (detail) drawSideBand(ctx, cam, x0, x1, 0.4, 2.4, za, zb, C.shopFrame);
     drawSideBand(ctx, cam, x0, x1, 0.55, 2.25, za + 0.15, zb - 0.15, C.shop);
   }
+  // Uzakta ve Düşük kalitede yalnızca kütle, vitrin ve silme kalır.
+  const near = z0 < ROADSIDE.lodDistance;
   const step = detail ? 1 : 2;
-  for (let f = 1; (f + 1) * fh <= h + 0.5; f += step) {
+  for (let f = 1; near && (f + 1) * fh <= h + 0.5; f += step) {
     const lit = hash01(seg.seed, f) < style.litShare;
     drawSideBand(ctx, cam, x0, x1, f * fh + 0.9, f * fh + 2.0, za, zb, lit ? C.windowLit : C.window);
   }
   // Dikey ayaçlar bantları tek tek pencerelere/vitrinlere böler (Düşük kalitede çizilmez).
-  if (detail) {
+  if (detail && near) {
     const n = ROADSIDE.pierCount;
     const half = ROADSIDE.pierWidth / 2;
     const pier = style.sides[v];
@@ -44,18 +46,19 @@ function facade(ctx, cam, x0, x1, z0, z1, style, detail) {
       drawSideBand(ctx, cam, x0, x1, 0.3, h - 0.35, zc - half, zc + half, pier);
     }
   }
-  drawSideBand(ctx, cam, x0, x1, h - 0.35, h, z0, z1, C.cornice);
+  if (detail) drawSideBand(ctx, cam, x0, x1, h - 0.35, h, z0, z1, C.cornice);
 }
 
-// Karlı çam: gövde ve üç kat üçgen, her katın ucunda kar.
-function pine(ctx, cam, x, z, h) {
+// Karlı çam: gövde ve üç kat üçgen, her katın ucunda kar (Düşük kalitede iki kat, karsız).
+function pine(ctx, cam, x, z, h, detail) {
   if (!project(cam, x, 0, z, B) || !project(cam, x, h, z, T)) return;
   const s = B.scale;
   const ph = B.y - T.y;
   if (ph < 3) return;
   ctx.fillStyle = C.trunk;
   ctx.fillRect(B.x - 0.12 * s, B.y - ph * 0.18, 0.24 * s, ph * 0.18);
-  for (let t = 0; t < 3; t++) {
+  const tiers = detail ? 3 : 2;
+  for (let t = 0; t < tiers; t++) {
     const yBase = B.y - ph * (0.12 + t * 0.25);
     const yTop = B.y - ph * (0.5 + t * 0.25);
     const half = 0.22 * h * s * (1 - t * 0.25);
@@ -66,6 +69,7 @@ function pine(ctx, cam, x, z, h) {
     ctx.lineTo(B.x - half, yBase);
     ctx.closePath();
     ctx.fill();
+    if (!detail) continue;
     ctx.fillStyle = C.pineSnow;
     ctx.beginPath();
     ctx.moveTo(B.x, yTop);
@@ -77,49 +81,65 @@ function pine(ctx, cam, x, z, h) {
 }
 
 function flagPole(ctx, cam, x, z) {
-  if (!project(cam, x, 0, z, B) || !project(cam, x, 9, z, T)) return;
+  const f = ROADSIDE.flagPole;
+  if (!project(cam, x, 0, z, B) || !project(cam, x, f.height, z, T)) return;
   const s = B.scale;
   ctx.fillStyle = C.flagPole;
   ctx.fillRect(B.x - 0.05 * s, T.y, Math.max(1, 0.1 * s), B.y - T.y);
-  flag(ctx, B.x, B.y, B.y - T.y, 1.1 * s, C.flagRed, C.flagWhite, C.flagPole);
+  flag(ctx, B.x, B.y, B.y - T.y, f.size * s, C.flagRed, C.flagWhite, C.flagPole);
 }
 
-function trees(ctx, cam, i, side, edge, cameraDist, style) {
+function trees(ctx, cam, i, side, edge, cameraDist, style, detail) {
   const len = ROADSIDE.segmentLength;
-  for (let k = style.perSegment - 1; k >= 0; k--) {
-    const z = seg.dist0 + len * (k + hash01(seg.seed, k + 1)) / style.perSegment - cameraDist;
-    const x = side * (edge + ROADSIDE.setback + 1 + hash01(seg.seed, k + 7) * 4);
+  const count = detail ? style.perSegment : 1;
+  for (let k = count - 1; k >= 0; k--) {
+    const z = seg.dist0 + len * (k + hash01(seg.seed, k + 1)) / count - cameraDist;
+    const x = side * (edge + ROADSIDE.setback + 1 + hash01(seg.seed, k + 7) * ROADSIDE.treeSpread);
     const h = style.minHeight + hash01(seg.seed, k + 13) * (style.maxHeight - style.minHeight);
-    pine(ctx, cam, x, z, h);
+    pine(ctx, cam, x, z, h, detail);
   }
   if (style.flagEvery && i % style.flagEvery === 0) flagPole(ctx, cam, side * (edge + ROADSIDE.setback * 0.5), seg.dist0 - cameraDist);
 }
 
-// Kaldırımın arkası: bina ya da ağaç sırası. Lambalardan ve reklam dekorundan önce çizilir.
-export function drawRoadsideBack(ctx, cam, playerDist, tuning, detail) {
+function segmentSide(ctx, cam, i, side, edge, cameraDist, far, style, detail) {
+  const len = ROADSIDE.segmentLength;
+  if (seg.skip) {
+    // Bina arasındaki boşluğa (reklam yeri değilse) bir ağaç.
+    const g = ROADSIDE.gapTree;
+    if (style.kind === 'facade' && !seg.ad && hash01(seg.seed, 3) < g.chance) {
+      pine(ctx, cam, side * (edge + g.offset), seg.dist0 + len / 2 - cameraDist, g.height, detail);
+    }
+    return;
+  }
+  if (style.kind === 'trees') {
+    trees(ctx, cam, i, side, edge, cameraDist, style, detail);
+    return;
+  }
+  const inner = edge + ROADSIDE.setback;
+  const x0 = side > 0 ? inner : -inner - ROADSIDE.depth;
+  facade(ctx, cam, x0, x0 + ROADSIDE.depth, seg.dist0 - cameraDist, Math.min(seg.dist1 - cameraDist, far), style, detail);
+}
+
+// Kaldırımın arkası: bina ya da ağaç sırası, uzaktan yakına. between(ctx, d0, d1) her bölütten
+// sonra çağrılır: reklam dekoru (pano, reklam binası) bölütlerin arasına doğru derinlikte girsin.
+// Görüş sınırındaki bölütler fadeDistance boyunca saydamlıkla belirir (birden çıkmasın).
+export function drawRoadsideBack(ctx, cam, playerDist, tuning, detail, between) {
   const len = ROADSIDE.segmentLength;
   const cameraDist = playerDist - cam.playerZ;
   const edge = roadEdge(tuning);
+  const far = tuning.camera.drawDistance;
+  const fadeFrom = far - ROADSIDE.fadeDistance;
   const first = Math.max(0, Math.floor(cameraDist / len));
-  const last = Math.floor((cameraDist + tuning.camera.drawDistance) / len);
+  const last = Math.floor((cameraDist + far) / len);
   for (let i = last; i >= first; i--) {
+    const z0 = i * len - cameraDist;
+    ctx.globalAlpha = z0 > fadeFrom ? Math.max(0, (far - z0) / ROADSIDE.fadeDistance) : 1;
     for (let side = -1; side <= 1; side += 2) {
       facadeAt(i, side, tuning, seg);
-      const style = ROADSIDE.styles[ZONES[seg.zoneIndex].roadside.style];
-      if (seg.skip && style.kind === 'facade') {
-        // Bina arasındaki boşluğa (reklam yeri değilse) bir ağaç.
-        if (!seg.ad && hash01(seg.seed, 3) < 0.6) pine(ctx, cam, side * (edge + 3), seg.dist0 + len / 2 - cameraDist, 6);
-        continue;
-      }
-      if (seg.skip) continue;
-      if (style.kind === 'trees') {
-        trees(ctx, cam, i, side, edge, cameraDist, style);
-        continue;
-      }
-      const inner = edge + ROADSIDE.setback;
-      const x0 = side > 0 ? inner : -inner - ROADSIDE.depth;
-      facade(ctx, cam, x0, x0 + ROADSIDE.depth, seg.dist0 - cameraDist, seg.dist1 - cameraDist, style, detail);
+      segmentSide(ctx, cam, i, side, edge, cameraDist, far, ROADSIDE.styles[ZONES[seg.zoneIndex].roadside.style], detail);
     }
+    ctx.globalAlpha = 1;
+    between(ctx, i * len, (i + 1) * len);
   }
 }
 

@@ -82,10 +82,64 @@ test('yol kenarı her bölgede eksik renk olmadan çizilir', async () => {
   for (let z = 0; z < ZONES.length; z++) {
     for (const detail of [true, false]) {
       for (let d = 0; d < TUNING.zoneLength; d += 97) {
-        drawRoadsideBack(ctx, cam, z * TUNING.zoneLength + d, TUNING, detail);
+        drawRoadsideBack(ctx, cam, z * TUNING.zoneLength + d, TUNING, detail, () => {});
         drawRoadsideProps(ctx, cam, z * TUNING.zoneLength + d, TUNING, detail);
       }
     }
   }
   assert.deepEqual(errors, []);
+});
+
+function spyCtx() {
+  const log = { fills: 0, fadedFills: 0 };
+  const t = { globalAlpha: 1 };
+  const ctx = new Proxy(t, {
+    get(o, k) {
+      if (k in o) return o[k];
+      if (k === 'fill' || k === 'fillRect') return () => { log.fills++; if (o.globalAlpha < 1) log.fadedFills++; };
+      return () => {};
+    },
+    set(o, k, v) { o[k] = v; return true; },
+  });
+  return { ctx, log, state: t };
+}
+
+async function camera() {
+  const { createCamera, resizeCamera } = await import('../src/engine/projection.js');
+  const cam = createCamera();
+  resizeCamera(cam, 390, 844, TUNING.camera);
+  return cam;
+}
+
+test('reklam dekoru bina bölütleriyle aynı uzaktan-yakına sırada araya çizilir', async () => {
+  const { drawRoadsideBack } = await import('../src/render/roadside.js');
+  const cam = await camera();
+  const ranges = [];
+  drawRoadsideBack(spyCtx().ctx, cam, 1000, TUNING, true, (ctx, d0, d1) => ranges.push([d0, d1]));
+  assert.ok(ranges.length > 5);
+  for (let k = 1; k < ranges.length; k++) assert.equal(ranges[k][1], ranges[k - 1][0], 'bitişik ve uzaktan yakına');
+  assert.ok(ranges.at(-1)[0] <= 1000 - TUNING.camera.playerZ);
+  assert.ok(ranges[0][1] >= 1000 + TUNING.camera.drawDistance - TUNING.camera.playerZ);
+});
+
+test('ufka yakın bölütler saydamlıkla belirir, bağlam saydamlığı geri döner', async () => {
+  const { drawRoadsideBack } = await import('../src/render/roadside.js');
+  const cam = await camera();
+  const { ctx, log, state } = spyCtx();
+  drawRoadsideBack(ctx, cam, 100, TUNING, true, () => {});
+  assert.ok(log.fadedFills > 0);
+  assert.equal(state.globalAlpha, 1);
+});
+
+test('Düşük kalite orman ve şehir çizimini belirgin azaltır', async () => {
+  const { drawRoadsideBack } = await import('../src/render/roadside.js');
+  const cam = await camera();
+  for (const id of ['odtu', 'kizilay']) {
+    const d = ZONES.findIndex((z) => z.id === id) * TUNING.zoneLength + 200;
+    const hi = spyCtx();
+    const lo = spyCtx();
+    drawRoadsideBack(hi.ctx, cam, d, TUNING, true, () => {});
+    drawRoadsideBack(lo.ctx, cam, d, TUNING, false, () => {});
+    assert.ok(lo.log.fills < hi.log.fills * 0.7, `${id}: ${lo.log.fills} / ${hi.log.fills}`);
+  }
 });

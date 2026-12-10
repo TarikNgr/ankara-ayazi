@@ -267,4 +267,6 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
   - Kaldırımda ara ara süs çıkar: simitçi, kestaneci, çay ocağı, otobüs durağı, kardan adam, bank, kar yığını. Ağırlıkları bölge kaydındadır. Anıtkabir'de yalnızca bank ve kar yığını vardır.
   - Hepsi dekordur ve mesafeden türetilir (karma fonksiyonu, koşu tohumundan bağımsız). Spawner'a, çarpışmaya ve adalet kuralına dokunmaz.
   - Bina sırası dev pano ve reklam binası yerlerini boş bırakır. Süsler lamba ızgarasında, lambalarla tabelaların arasına düşer.
-  - Düşük kalitede pencere bantları yarıya iner, dikey ayaçlar ve süs ayrıntıları çizilmez.
+  - Düşük kalitede pencere bantları yarıya iner. Dikey ayaçlar, vitrin çerçevesi, silme ve süs ayrıntıları çizilmez. Çam iki katlı ve karsızdır, bölütte tektir.
+  - 70 m'den uzakta pencere ve ayaç çizilmez, çünkü zaten piksel altıdır. Görüş sınırının son 30 m'sinde bölütler saydamlıkla belirir.
+  - Dev pano ve reklam binası, bina bölütlerinin arasında uzaktan yakına çizilir (`between` geri çağrısı). Böylece önlerindeki binalar onları doğru derinlikte örter.

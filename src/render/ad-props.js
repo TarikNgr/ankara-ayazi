@@ -103,9 +103,10 @@ function drawBuilding(ctx, cam, i, z, ad, ads, tuning, detail) {
   face(ctx, cam, x0 + 0.3, x1 - 0.3, b.bannerBottom, b.bannerTop, z, ad, ads, tuning);
 }
 
-function drawKind(ctx, cam, game, ads, tuning, kind, detail) {
+function drawKind(ctx, cam, game, ads, tuning, kind, detail, fromDist, toDist) {
   const cameraDist = game.distance - cam.playerZ;
-  slotRange(kind, cameraDist, game.distance + tuning.camera.drawDistance, tuning, range);
+  if (toDist < fromDist) return;
+  slotRange(kind, fromDist, toDist, tuning, range);
   // Uzaktan yakına: yakındaki slot uzaktakinin önünde kalsın.
   for (let i = range.last; i >= range.first; i--) {
     const d = slotDist(kind, i, tuning);
@@ -119,16 +120,20 @@ function drawKind(ctx, cam, game, ads, tuning, kind, detail) {
   }
 }
 
-// phase 'back': pano ve bina (lambaların arkasında kalır); 'front': kaldırımdaki tabelalar.
-export function drawRoadsideAds(ctx, cam, game, view, tuning, phase) {
-  const ads = view.ads;
-  if (!ads) return;
-  if (phase === 'back') {
-    drawKind(ctx, cam, game, ads, tuning, 'bina', view.quality !== 'low');
-    drawKind(ctx, cam, game, ads, tuning, 'pano', true);
-  } else {
-    drawKind(ctx, cam, game, ads, tuning, 'tabela', true);
-  }
+// Kaldırımdaki tabelalar (lambaların önünde).
+export function drawRoadsideAds(ctx, cam, game, view, tuning) {
+  if (!view.ads) return;
+  drawKind(ctx, cam, game, view.ads, tuning, 'tabela', true, game.distance - cam.playerZ, game.distance + tuning.camera.drawDistance);
+}
+
+// Pano ve reklam binası, yol kenarı bölütlerinin arasında [d0, d1) aralığı için çizilir
+// (render/roadside.js between): önlerindeki binalar onları doğru derinlikte örter.
+export function drawBackAdsBetween(ctx, cam, game, view, tuning, d0, d1) {
+  if (!view.ads) return;
+  const from = Math.max(d0, game.distance - cam.playerZ);
+  const to = Math.min(d1 - 1e-6, game.distance + tuning.camera.drawDistance);
+  drawKind(ctx, cam, game, view.ads, tuning, 'bina', view.quality !== 'low', from, to);
+  drawKind(ctx, cam, game, view.ads, tuning, 'pano', true, from, to);
 }
 
 // Otobüsün kameraya bakan yüzündeki (park hâlinde arka, karşıdan gelende ön) reklam paneli.

@@ -4,7 +4,7 @@ import { drawItem, drawPowerupItem } from './items.js';
 import { drawObstacle } from './obstacles.js';
 import { drawCharacter } from './characters.js';
 import { drawSnow } from './snow.js';
-import { drawRoadsideAds, drawBusAd } from './ad-props.js';
+import { drawRoadsideAds, drawBackAdsBetween, drawBusAd } from './ad-props.js';
 import { drawRoadsideBack, drawRoadsideProps } from './roadside.js';
 import { drawKizilayLive } from './skyline-kizilay.js';
 import { ZONES } from '../config/zones.js';
@@ -122,6 +122,12 @@ function drawLive(ctx, zoneIndex, alpha) {
   fn(ctx, view.canvas.width, view.cam.horizonY, zone.palette, alpha, game.time, view.ads, zoneIndex, tuning, view.quality !== 'low');
 }
 
+// Yol kenarı bölütlerinin arasına reklam dekoru; kapanış her karede üretilmesin diye modül düzeyinde.
+function drawBackAds(ctx, d0, d1) {
+  const { view, game, tuning } = liveRef;
+  drawBackAdsBetween(ctx, view.cam, game, view, tuning, d0, d1);
+}
+
 export function drawScene(view, game, tuning, debug) {
   const { ctx, width, height } = view.canvas;
   const cam = view.cam;
@@ -134,11 +140,10 @@ export function drawScene(view, game, tuning, debug) {
   view.backdrops.draw(ctx, width, height, game.time, drawLive);
   const detail = view.quality !== 'low';
   drawRoad(ctx, cam, game.distance, tuning);
-  drawRoadsideBack(ctx, cam, game.distance, tuning, detail);
-  drawRoadsideAds(ctx, cam, game, view, tuning, 'back');
+  drawRoadsideBack(ctx, cam, game.distance, tuning, detail, drawBackAds);
   drawRoadsideProps(ctx, cam, game.distance, tuning, detail);
   drawLamps(ctx, cam, game.distance, tuning);
-  drawRoadsideAds(ctx, cam, game, view, tuning, 'front');
+  drawRoadsideAds(ctx, cam, game, view, tuning);
   ensureList(game);
   collect(game, cam, tuning);
   sortFarToNear();
