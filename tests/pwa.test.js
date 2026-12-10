@@ -90,3 +90,8 @@ test('styles.css her fontu yerelden yükler, Google Fonts yok', () => {
   assert.ok(existsSync(new URL('assets/fonts/OFL.txt', root)));
   assert.doesNotMatch(css + read('index.html').toString(), /fonts\.googleapis|fonts\.gstatic/);
 });
+
+test('sw.js sürümü version.js ile aynı (sürüm artınca SW baytları değişsin, telefonlar güncellensin)', async () => {
+  const { VERSION } = await import('../src/version.js');
+  assert.match(read('sw.js').toString(), new RegExp(`const VERSION = '${VERSION.replace(/\./g, '\\.')}';`));
+});

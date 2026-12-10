@@ -108,3 +108,22 @@ test('sponsor gösterimi ve kayda ekleme', () => {
   mergeImpressions(save, tracker.take());
   assert.deepEqual(save.adImpressions, { s: 3 });
 });
+
+test('reklam sonradan yüklenirse önce görülen otobüs yeni kitapla sayılır', () => {
+  const game = fakeGame(0);
+  placeObstacle(game.obstacles, 'busParked', 0, 50);
+  createAdTracker(bookWith([]), TUNING).update(game);
+  const tracker = createAdTracker(bookWith(ALL.filter((a) => a.type === 'otobus')), TUNING);
+  tracker.update(game);
+  assert.deepEqual(tracker.take(), { o: 1 });
+});
+
+test('Object prototipindeki adlarla çakışan id kaydı bozmaz', () => {
+  const book = bookWith([{ id: 'constructor', zone: '*', type: 'tabela', text: 'X' }]);
+  const tracker = createAdTracker(book, TUNING);
+  tracker.update(fakeGame(0));
+  const save = { adImpressions: {} };
+  mergeImpressions(save, tracker.take());
+  assert.equal(typeof save.adImpressions.constructor, 'number');
+  assert.ok(save.adImpressions.constructor >= 1);
+});

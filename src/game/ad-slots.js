@@ -59,11 +59,13 @@ function isBus(o) {
 // Varsayılan metin ve Anıtkabir (book null döndürür) sayılmaz.
 export function createAdTracker(book, tuning) {
   const last = { tabela: -1, pano: -1, bina: -1 };
-  let counts = {};
+  // Prototipsiz nesne: "constructor" gibi id'ler Object'in özelliklerine çarpmasın.
+  let counts = Object.create(null);
 
   function count(ad) {
-    if (!ad) return;
+    if (!ad) return false;
     counts[ad.id] = (counts[ad.id] ?? 0) + 1;
+    return true;
   }
 
   return {
@@ -86,8 +88,8 @@ export function createAdTracker(book, tuning) {
       for (let i = 0; i < items.length; i++) {
         const o = items[i];
         if (!o.active || o.adSeen || !isBus(o) || o.dist > horizon) continue;
-        o.adSeen = true;
-        count(book.pick(zoneIndexAt(o.dist, tuning), 'otobus', o.serial));
+        // Reklam yokken görülen otobüs işaretlenmez: ads.json sonradan gelirse yine sayılsın.
+        o.adSeen = count(book.pick(zoneIndexAt(o.dist, tuning), 'otobus', o.serial));
       }
     },
     countSponsor(ad) {
@@ -95,14 +97,15 @@ export function createAdTracker(book, tuning) {
     },
     // Birikenleri verir ve sıfırlar: kayda eklenen sayı bir daha eklenmesin.
     take() {
-      const out = counts;
-      counts = {};
+      const out = { ...counts };
+      counts = Object.create(null);
       return out;
     },
   };
 }
 
 export function mergeImpressions(save, counts) {
-  for (const id of Object.keys(counts)) save.adImpressions[id] = (save.adImpressions[id] ?? 0) + counts[id];
+  const map = save.adImpressions;
+  for (const id of Object.keys(counts)) map[id] = (Object.hasOwn(map, id) ? map[id] : 0) + counts[id];
   return save;
 }

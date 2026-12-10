@@ -47,7 +47,7 @@ Node 22'nin yerleşik test aracı (`node --test`) kullanılır; bağımlılık y
 
 ## Yayın (GitHub Pages)
 
-1. `src/version.js` içindeki sürümü artır (örn. `0.5.0` → `0.5.1`). Service worker önbelleğinin adı bu sürümden gelir; sürüm artınca telefonlardaki eski önbellek silinir.
+1. Sürümü iki yerde artır (örn. `0.5.0` → `0.5.1`): `src/version.js` ve `sw.js` içindeki `VERSION`. İkisi aynı olmazsa `npm test` hata verir. Telefonlar yeni sürümü ancak `sw.js` değişince fark eder. Sürüm artınca eski önbellek silinir ve oyun bir sonraki açılışta güncellenir.
 2. Değişiklikleri `main` dalına gönder.
 3. GitHub'da depo sayfasında **Settings → Pages** bölümüne gir.
 4. **Source** olarak "Deploy from a branch" seç.

@@ -96,3 +96,7 @@ test('book: Anıtkabir bölgesinde hiçbir reklam yok', () => {
   for (const type of ['tabela', 'bina', 'otobus', 'pano', 'sponsor']) assert.equal(book.pick(calm, type, 0), null);
   assert.equal(book.isCalm(0), false);
 });
+
+test('normalize: __proto__ id reddedilir', () => {
+  assert.deepEqual(normalizeAds(JSON.parse('{"ads":[{"id":"__proto__","zone":"*","type":"tabela","text":"x"}]}'), ZONES), []);
+});

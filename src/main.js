@@ -313,6 +313,6 @@ if (flags.debug) {
 }
 bindUi();
 ads.load();
-registerSw(VERSION, isNative());
+registerSw(isNative());
 layout();
 createLoop(tick, TUNING.maxDt).start();

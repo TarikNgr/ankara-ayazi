@@ -239,7 +239,7 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
   - Sayılar koşu bitince, duraklatınca ve sekme gizlenince toplu olarak `save.adImpressions` alanına yazılır.
   - Koşu Anıtkabir'de biterse ya da duraklatılırsa sponsor alanı gizlenir.
 - Service worker:
-  - Klasik bir scripttir. Sürümü kayıt adresinden alır (`sw.js?v=`), böylece sürüm tek yerde kalır.
+  - Klasik bir scripttir. Sürüm `sw.js` içinde de yazılıdır ve bir test onu `version.js` ile karşılaştırır. Neden: tarayıcı service worker'ı yalnızca dosyanın baytları değişince günceller. Sürüm yalnızca adreste olsaydı, önbellekten gelen eski sayfa eski adresi kaydeder ve telefonlar hiç güncellenmezdi.
   - `ads.json` için önce ağa, geri kalan her şey için önce önbelleğe bakar.
   - Önbellek listesi elle tutulur ve bir test onu repodaki dosyalarla karşılaştırır.
   - Yerelde, yerel ağ IP'lerinde ve Capacitor içinde kaydedilmez. `?sw=1` yerelde kaydı zorlar.

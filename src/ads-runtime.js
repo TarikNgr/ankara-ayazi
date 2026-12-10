@@ -10,15 +10,15 @@ export function createAdsRuntime({ view, tuning, zones, text, storage, getSave, 
   const images = createAdImages(tuning.ads.path);
   let book = createAdBook([], zones, today, tuning.ads.maxTextLength);
   let tracker = createAdTracker(book, tuning);
-  let resetFrom = 0;
+  let lastDistance = 0;
   const sponsors = sponsorEls.map((el) => createSponsor(el, text.sponsorDefault, tuning.ads.path));
   view.ads = { book, images, defaultText: text.sponsorDefault };
 
   function use(ads) {
     book = createAdBook(ads, zones, today, tuning.ads.maxTextLength);
-    // Koşu ortasında gelirse geride kalan slotlar sayılmasın.
+    // Koşu ortasında gelirse geride kalan slotlar sayılmasın: yalnızca şu andan ileride görünenler.
     tracker = createAdTracker(book, tuning);
-    tracker.reset(resetFrom);
+    tracker.reset(lastDistance);
     view.ads.book = book;
   }
 
@@ -33,10 +33,11 @@ export function createAdsRuntime({ view, tuning, zones, text, storage, getSave, 
       }
     },
     onRunStart(game) {
-      resetFrom = game.distance;
-      tracker.reset(resetFrom);
+      lastDistance = game.distance;
+      tracker.reset(lastDistance);
     },
     onFrame(game) {
+      lastDistance = game.distance;
       tracker.update(game);
     },
     // index: 0 bitiş, 1 duraklat ekranı. Anıtkabir'de sponsor gizlenir, gösterim sayılmaz.

@@ -16,10 +16,10 @@ export function shouldRegisterSw(url, native) {
   return url.protocol === 'https:' && !isLocalHost(url.hostname);
 }
 
-// Sürüm adresle gider: SW cache adını buradan kurar, sürüm tek yerde (version.js) kalır.
-export function registerSw(version, native) {
+// Adres sabit kalır: sürüm sw.js'in içinde yazılı (version.js ile eşitliğini test denetler).
+export function registerSw(native) {
   if (!('serviceWorker' in navigator) || !shouldRegisterSw(new URL(location.href), native)) return;
-  navigator.serviceWorker.register(`./sw.js?v=${encodeURIComponent(version)}`).catch((err) => {
+  navigator.serviceWorker.register('./sw.js').catch((err) => {
     console.warn('Service worker kaydedilemedi', err);
   });
 }

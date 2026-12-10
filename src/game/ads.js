@@ -44,6 +44,8 @@ function safeImage(value) {
 function normalizeOne(raw, zoneIds) {
   if (raw === null || typeof raw !== 'object') return { error: 'kayıt nesne değil' };
   if (typeof raw.id !== 'string' || raw.id === '') return { error: 'id eksik' };
+  // Gösterim sayaçları id'yi nesne anahtarı yapar; __proto__ orada saklanamaz.
+  if (raw.id === '__proto__') return { error: 'geçersiz id' };
   if (!AD_TYPES.includes(raw.type)) return { error: `bilinmeyen type: ${raw.type}` };
   if (raw.zone !== ALL_ZONES && !zoneIds.includes(raw.zone)) return { error: `bilinmeyen zone: ${raw.zone}` };
   const text = typeof raw.text === 'string' && raw.text.trim() !== '' ? raw.text.trim() : null;
