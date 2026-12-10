@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#151a3a">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ankara Ayazı">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
   <title>Ankara Ayazı</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -53,6 +59,11 @@
     <div id="pause" class="overlay screen-dim hidden">
       <h2 class="screen-title" data-text="paused"></h2>
       <button id="btn-resume" class="big-btn" type="button" data-text="resume"></button>
+      <a id="sponsor-pause" class="sponsor sponsor-pause">
+        <span class="sponsor-label" data-text="sponsorLabel"></span>
+        <img class="sponsor-img" alt="" hidden>
+        <span class="sponsor-text" data-text="sponsorDefault"></span>
+      </a>
     </div>
 
     <div id="end" class="overlay screen-dim hidden">
@@ -67,10 +78,11 @@
           <div><dt data-text="endTotal"></dt><dd id="end-total"></dd></div>
         </dl>
         <p id="end-unlocked" class="end-unlocked hidden"></p>
-        <div class="sponsor">
+        <a id="sponsor-end" class="sponsor">
           <span class="sponsor-label" data-text="sponsorLabel"></span>
-          <span id="sponsor-text" data-text="sponsorDefault"></span>
-        </div>
+          <img class="sponsor-img" alt="" hidden>
+          <span class="sponsor-text" data-text="sponsorDefault"></span>
+        </a>
         <div class="end-buttons">
           <button id="btn-retry" class="big-btn" type="button" data-text="retry"></button>
           <button id="btn-menu" class="ghost-btn" type="button" data-text="menu"></button>

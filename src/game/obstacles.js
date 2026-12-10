@@ -6,6 +6,7 @@ export function createObstaclePool(size) {
   return createPool(() => ({
     active: false, typeId: '', kind: '', lane: 0, dist: 0, length: 0, height: 0, bottom: 0, width: 0,
     speed: 0, moving: false, prevOverlapX: false, prevOverlapZ: false, scraping: false, exempt: false,
+    serial: 0, adSeen: false,
   }), size);
 }
 
@@ -28,6 +29,10 @@ export function placeObstacle(pool, typeId, lane, dist, height) {
   o.prevOverlapZ = false;
   o.scraping = false;
   o.exempt = false;
+  // Otobüs reklamı bu numarayla seçilir; her yerleştirme yeni bir gösterimdir.
+  pool.serial = (pool.serial ?? 0) + 1;
+  o.serial = pool.serial;
+  o.adSeen = false;
   return o;
 }
 

@@ -12,6 +12,7 @@ export function defaultSave() {
     selectedCharacter: 'simit',
     soundOn: true,
     quality: 'high',
+    adImpressions: {},
   };
 }
 
@@ -19,7 +20,12 @@ function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function isCountMap(value) {
+  return isPlainObject(value) && Object.values(value).every((n) => Number.isInteger(n) && n >= 0);
+}
+
 function sameType(value, fallback) {
+  if (isPlainObject(fallback)) return isCountMap(value);
   if (Array.isArray(fallback)) return Array.isArray(value) && value.every((v) => typeof v === 'string');
   if (typeof fallback === 'number') return Number.isFinite(value);
   return typeof value === typeof fallback;

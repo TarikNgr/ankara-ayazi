@@ -101,6 +101,23 @@ export const TUNING = {
   // oturumun ilk koşusunun ilk autoSeconds sn'sinde ortalama FPS autoMinFps altındaysa düşürür.
   quality: { autoSeconds: 5, autoMinFps: 45, maxSampleDt: 0.5, low: { maxDpr: 1, snowRatio: 0.5 } },
 
+  // Reklam slotları dekordur: konumları lambalar gibi mesafeden türetilir (m). Metin en fazla
+  // maxTextLength karakter; ekranda minTextPx'ten küçük yazı çizilmez (okunmaz, boşuna maliyet).
+  ads: {
+    path: './assets/ads/',
+    maxTextLength: 40,
+    minTextPx: 7,
+    signSpacing: 150,
+    billboardSpacing: 600,
+    billboardOffset: 300,
+    buildingSpacing: 240,
+    buildingOffset: 120,
+    sign: { width: 2, height: 1, bottom: 1.4, sideOffset: 0.85 },
+    billboard: { width: 7, height: 3, bottom: 3.2, gap: 3.8, legWidth: 0.25 },
+    building: { gap: 0.8, width: 6, depth: 12, height: 6.5, bannerBottom: 2.6, bannerTop: 3.6 },
+    busPanel: { top: 0.5, bottom: 0.72, inset: 0.12 }, // camın altı, stop lambalarının üstü
+  },
+
   countdownSeconds: 3,
   defaultSeed: 1923,
 
@@ -117,5 +134,13 @@ export const TUNING = {
     fogClear: 'rgba(143,166,200,0)',
     ground: '#7f8db0',
     groundNear: '#cdd7ea',
+    // Reklam dekoru: açık levha, koyu çerçeve; dükkân binası krem cephe + mavimsi gölge + sıcak vitrin.
+    adBoard: '#f6f1e6',
+    adText: '#1d2033',
+    adFrame: '#2a2e45',
+    adBuildingFront: '#e6d8bf',
+    adBuildingSide: '#9aa6c2',
+    adBuildingRoof: '#eef3fb',
+    adShopWindow: 'rgba(255,207,122,0.85)',
   },
 };

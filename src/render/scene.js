@@ -4,6 +4,7 @@ import { drawItem, drawPowerupItem } from './items.js';
 import { drawObstacle } from './obstacles.js';
 import { drawCharacter } from './characters.js';
 import { drawSnow } from './snow.js';
+import { drawRoadsideAds, drawBusAd } from './ad-props.js';
 import { drawHitboxes } from './debug-draw.js';
 import { CHARACTERS } from '../config/characters.js';
 import { isInvulnerable } from '../game/game.js';
@@ -48,6 +49,10 @@ function push(type, ref, key) {
 // yanındaki şeritteki nesneler engelden sonra (önde) çizilir.
 function obstacleKey(o, playerDist, cam) {
   return o.dist - playerDist + cam.playerZ + o.length;
+}
+
+function isBusType(typeId) {
+  return typeId === 'busParked' || typeId === 'busOncoming';
 }
 
 function collect(game, cam, tuning) {
@@ -110,13 +115,18 @@ export function drawScene(view, game, tuning, debug) {
   view.backdrops.ensure(game.zoneIndex, game.time, view, view.quality !== 'low', tuning.colors, tuning.defaultSeed);
   view.backdrops.draw(ctx, width, height, game.time);
   drawRoad(ctx, cam, game.distance, tuning);
+  drawRoadsideAds(ctx, cam, game, view, tuning, 'back');
   drawLamps(ctx, cam, game.distance, tuning);
+  drawRoadsideAds(ctx, cam, game, view, tuning, 'front');
   ensureList(game);
   collect(game, cam, tuning);
   sortFarToNear();
   for (let i = 0; i < count; i++) {
     const e = drawList[i];
-    if (e.type === OBSTACLE) drawObstacle(ctx, cam, e.ref, game.distance, game.time, tuning);
+    if (e.type === OBSTACLE) {
+      drawObstacle(ctx, cam, e.ref, game.distance, game.time, tuning);
+      if (e.ref.serial && isBusType(e.ref.typeId)) drawBusAd(ctx, cam, e.ref, game, view, tuning);
+    }
     else if (e.type === ITEM) drawItem(ctx, cam, e.ref, game.distance, game.time, tuning, COLLECTIBLE_OF[game.characterId]);
     else if (e.type === POWERUP) drawPowerupItem(ctx, cam, e.ref, game.distance, game.time, tuning);
     else drawPlayer(ctx, cam, game, tuning);
