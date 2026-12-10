@@ -101,6 +101,23 @@ export const TUNING = {
   // oturumun ilk koşusunun ilk autoSeconds sn'sinde ortalama FPS autoMinFps altındaysa düşürür.
   quality: { autoSeconds: 5, autoMinFps: 45, maxSampleDt: 0.5, low: { maxDpr: 1, snowRatio: 0.5 } },
 
+  // Reklam slotları dekordur: konumları lambalar gibi mesafeden türetilir (m). Metin en fazla
+  // maxTextLength karakter; ekranda minTextPx'ten küçük yazı çizilmez (okunmaz, boşuna maliyet).
+  ads: {
+    path: './assets/ads/',
+    maxTextLength: 40,
+    minTextPx: 7,
+    signSpacing: 150,
+    billboardSpacing: 600,
+    billboardOffset: 300,
+    buildingSpacing: 240,
+    buildingOffset: 120,
+    sign: { width: 1.7, height: 0.9, bottom: 1.5, sideOffset: 0.85 },
+    billboard: { width: 7, height: 3, bottom: 3.2, gap: 3.8, legWidth: 0.25 },
+    building: { gap: 0.8, width: 6, depth: 12, height: 6.5, bannerBottom: 2.6, bannerTop: 3.6 },
+    busPanel: { top: 0.51, bottom: 0.6, inset: 0.1 },
+  },
+
   countdownSeconds: 3,
   defaultSeed: 1923,
 
