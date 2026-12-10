@@ -108,6 +108,35 @@ function stripes(ctx, x, y, w, h, c) {
   }
 }
 
+// Trafik konisi: turuncu üçgen ve beyaz bant.
+function cone(ctx, cam, x, z, c) {
+  if (!project(cam, x, 0, z, B) || !project(cam, x, 0.7, z, C)) return;
+  const w = 0.22 * B.scale;
+  ctx.fillStyle = c.cone;
+  ctx.beginPath();
+  ctx.moveTo(C.x, C.y);
+  ctx.lineTo(B.x + w, B.y);
+  ctx.lineTo(B.x - w, B.y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = c.coneBand;
+  const by = B.y + (C.y - B.y) * 0.55;
+  ctx.fillRect(B.x - w * 0.5, by, w, (B.y - C.y) * 0.1);
+}
+
+// Yanıp sönen sarı uyarı lambası (yanıkken etrafında hale).
+function warnLamp(ctx, cam, x, y, z, time, phase, c) {
+  if ((time * 1.6 + phase) % 1 > 0.55 || !project(cam, x, y, z, D)) return;
+  ctx.fillStyle = c.lampGlow;
+  ctx.beginPath();
+  ctx.arc(D.x, D.y, 0.32 * D.scale, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = c.lamp;
+  ctx.beginPath();
+  ctx.arc(D.x, D.y, 0.1 * D.scale, 0, TAU);
+  ctx.fill();
+}
+
 export function drawBarrierLow(ctx, cam, o, playerDist, time, tuning, c) {
   const z0 = zOf(o, playerDist, cam);
   const cx = o.lane * tuning.laneWidth;
@@ -115,8 +144,11 @@ export function drawBarrierLow(ctx, cam, o, playerDist, time, tuning, c) {
   const x1 = cx + o.width / 2;
   drawBox(ctx, cam, x0 + 0.1, x0 + 0.25, 0, o.height, z0, z0 + o.length, c.leg, c.leg, c.leg);
   drawBox(ctx, cam, x1 - 0.25, x1 - 0.1, 0, o.height, z0, z0 + o.length, c.leg, c.leg, c.leg);
+  cone(ctx, cam, x0 - 0.05, z0 + 0.3, c);
+  cone(ctx, cam, x1 + 0.05, z0 + 0.3, c);
   if (!frontRect(cam, x0, x1, o.height * 0.55, o.height, z0, R)) return;
   stripes(ctx, R.x, R.y, R.w, R.h, c);
+  warnLamp(ctx, cam, x0 + 0.25, o.height + 0.12, z0, time, 0, c);
 }
 
 export function drawBarrierHigh(ctx, cam, o, playerDist, time, tuning, c) {
@@ -137,9 +169,47 @@ export function drawBarrierHigh(ctx, cam, o, playerDist, time, tuning, c) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(SIGN_TEXT[o.typeId] ?? '', R.x + R.w / 2, R.y + R.h * 0.38, R.w * 0.9);
+  warnLamp(ctx, cam, x0 + 0.1, o.height + 0.12, z0, time, 0, c);
+  warnLamp(ctx, cam, x1 - 0.1, o.height + 0.12, z0, time, 0.5, c);
 }
 
-// Dolmuş kalabalığı: şeridi kaplayan mont/bereli insanlar (yakından uzağa değil, uzaktan yakına çizilir).
+// Deterministik çeşitlilik: aynı engel her karede aynı kişileri göstersin (rastgelelik karede yok).
+function pick(list, n) {
+  return list[n % list.length];
+}
+
+// Tek kişi: bacaklar, mont, atkı, baş, bere ya da saç; bazılarında çanta. A ayak noktası, s ölçek.
+function person(ctx, x, y, s, n, sway, c) {
+  const h = 1.55 + (n % 5) * 0.07;
+  const half = 0.27 + (n % 3) * 0.03;
+  ctx.fillStyle = c.legs;
+  ctx.fillRect(x - 0.17 * s, y - 0.8 * s, 0.13 * s, 0.8 * s);
+  ctx.fillRect(x + 0.04 * s, y - 0.8 * s, 0.13 * s, 0.8 * s);
+  const bx = x + sway;
+  const coatTop = y - (h - 0.3) * s;
+  ctx.fillStyle = pick(c.coats, n);
+  ctx.fillRect(bx - half * s, coatTop, half * 2 * s, (h - 0.3 - 0.65) * s);
+  ctx.beginPath();
+  ctx.arc(bx, coatTop + 0.08 * s, half * s, Math.PI, 0);
+  ctx.fill();
+  if (n % 4 === 1) {
+    ctx.fillStyle = c.bag;
+    ctx.fillRect(bx + half * s, y - 1.05 * s, 0.16 * s, 0.3 * s);
+  }
+  ctx.fillStyle = pick(c.scarves, n * 3 + 1);
+  ctx.fillRect(bx - half * 0.8 * s, coatTop - 0.04 * s, half * 1.6 * s, 0.11 * s);
+  const headY = y - (h - 0.12) * s;
+  ctx.fillStyle = pick(c.skins, n * 5 + 2);
+  ctx.beginPath();
+  ctx.arc(bx, headY, 0.15 * s, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = n % 3 === 0 ? pick(c.hair, n) : pick(c.hats, n);
+  ctx.beginPath();
+  ctx.arc(bx, headY - 0.03 * s, 0.16 * s, Math.PI, 0);
+  ctx.fill();
+}
+
+// Dolmuş kalabalığı: şeridi kaplayan kışlık insanlar, uzaktan yakına çizilir.
 export function drawCrowd(ctx, cam, o, playerDist, time, tuning, c) {
   const base = zOf(o, playerDist, cam);
   const cx = o.lane * tuning.laneWidth;
@@ -148,17 +218,7 @@ export function drawCrowd(ctx, cam, o, playerDist, time, tuning, c) {
     const x = cx + ((j % 3) - 1) * 0.55;
     if (!project(cam, x, 0, z, A)) continue;
     const s = A.scale;
-    const sway = Math.sin(time * 2 + j) * 0.04 * s;
-    ctx.fillStyle = c.coats[j % c.coats.length];
-    ctx.fillRect(A.x - 0.28 * s + sway, A.y - 1.55 * s, 0.56 * s, 1.55 * s);
-    ctx.fillStyle = c.skin;
-    ctx.beginPath();
-    ctx.arc(A.x + sway, A.y - 1.75 * s, 0.2 * s, 0, TAU);
-    ctx.fill();
-    ctx.fillStyle = c.hats[j % c.hats.length];
-    ctx.beginPath();
-    ctx.arc(A.x + sway, A.y - 1.82 * s, 0.21 * s, Math.PI, TAU);
-    ctx.fill();
+    person(ctx, A.x, A.y, s, o.serial * 7 + j * 3, Math.sin(time * 2 + j) * 0.04 * s, c);
   }
 }
 

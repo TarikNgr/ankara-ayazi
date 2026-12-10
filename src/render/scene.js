@@ -5,6 +5,8 @@ import { drawObstacle } from './obstacles.js';
 import { drawCharacter } from './characters.js';
 import { drawSnow } from './snow.js';
 import { drawRoadsideAds, drawBusAd } from './ad-props.js';
+import { drawKizilayLive } from './skyline-kizilay.js';
+import { ZONES } from '../config/zones.js';
 import { drawHitboxes } from './debug-draw.js';
 import { CHARACTERS } from '../config/characters.js';
 import { isInvulnerable } from '../game/game.js';
@@ -106,13 +108,29 @@ function drawPlayer(ctx, cam, game, tuning) {
   drawCharacter(ctx, game.characterId, body.x, feet.y, body.y, body.scale, game.player, game.time, tuning, fx);
 }
 
+// Canlı siluet katmanları (siluet türüne göre). Kapanış her karede yeniden üretilmesin diye
+// gereken referanslar modül düzeyinde tutulur.
+const LIVE = { kizilay: drawKizilayLive };
+const liveRef = { view: null, game: null, tuning: null };
+
+function drawLive(ctx, zoneIndex, alpha) {
+  const zone = ZONES[zoneIndex];
+  const fn = LIVE[zone.skyline];
+  if (!fn) return;
+  const { view, game, tuning } = liveRef;
+  fn(ctx, view.canvas.width, view.cam.horizonY, zone.palette, alpha, game.time, view.ads, zoneIndex, tuning, view.quality !== 'low');
+}
+
 export function drawScene(view, game, tuning, debug) {
   const { ctx, width, height } = view.canvas;
   const cam = view.cam;
   // Kamera bastığı yüzeyi (otobüs/vagon üstü) ve roketi izler; hesap game/camera.js'te.
   cam.height = tuning.camera.height + game.cameraLift;
   view.backdrops.ensure(game.zoneIndex, game.time, view, view.quality !== 'low', tuning.colors, tuning.defaultSeed);
-  view.backdrops.draw(ctx, width, height, game.time);
+  liveRef.view = view;
+  liveRef.game = game;
+  liveRef.tuning = tuning;
+  view.backdrops.draw(ctx, width, height, game.time, drawLive);
   drawRoad(ctx, cam, game.distance, tuning);
   drawRoadsideAds(ctx, cam, game, view, tuning, 'back');
   drawLamps(ctx, cam, game.distance, tuning);
