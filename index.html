@@ -53,6 +53,11 @@
     <div id="pause" class="overlay screen-dim hidden">
       <h2 class="screen-title" data-text="paused"></h2>
       <button id="btn-resume" class="big-btn" type="button" data-text="resume"></button>
+      <a id="sponsor-pause" class="sponsor sponsor-pause">
+        <span class="sponsor-label" data-text="sponsorLabel"></span>
+        <img class="sponsor-img" alt="" hidden>
+        <span class="sponsor-text" data-text="sponsorDefault"></span>
+      </a>
     </div>
 
     <div id="end" class="overlay screen-dim hidden">
@@ -67,10 +72,11 @@
           <div><dt data-text="endTotal"></dt><dd id="end-total"></dd></div>
         </dl>
         <p id="end-unlocked" class="end-unlocked hidden"></p>
-        <div class="sponsor">
+        <a id="sponsor-end" class="sponsor">
           <span class="sponsor-label" data-text="sponsorLabel"></span>
-          <span id="sponsor-text" data-text="sponsorDefault"></span>
-        </div>
+          <img class="sponsor-img" alt="" hidden>
+          <span class="sponsor-text" data-text="sponsorDefault"></span>
+        </a>
         <div class="end-buttons">
           <button id="btn-retry" class="big-btn" type="button" data-text="retry"></button>
           <button id="btn-menu" class="ghost-btn" type="button" data-text="menu"></button>

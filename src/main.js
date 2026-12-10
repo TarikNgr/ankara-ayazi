@@ -28,6 +28,7 @@ import { createCharacterSelect } from './ui/character-select.js';
 import { createSubtitles } from './ui/subtitles.js';
 import { createZoneBanner } from './ui/zone-banner.js';
 import { createFeedback } from './feedback.js';
+import { createAdsRuntime } from './ads-runtime.js';
 
 const flags = getFlags(location.search);
 const storage = createStorage(getBrowserBackend());
@@ -49,6 +50,11 @@ const feedback = createFeedback({
   sounds: SOUNDS,
   text: UI_TEXT,
   tuning: TUNING,
+});
+
+const ads = createAdsRuntime({
+  view, tuning: TUNING, zones: ZONES, text: UI_TEXT, storage, getSave: () => save,
+  sponsorEls: [document.getElementById('sponsor-end'), document.getElementById('sponsor-pause')],
 });
 
 // Durumlar: start ⇄ select; start → running ⇄ paused → countdown → running → crashed → over → (running | start)
@@ -90,6 +96,7 @@ function startRun() {
   hud.show(true);
   feedback.onRunStart(game, save.bestScore, sceneTime);
   quality.onRunStart();
+  ads.onRunStart(game);
 }
 
 // Menü'ye dönüşü getiren dokunuşun ikincisi (çift dokunma) koşuyu başlatmasın, seçiciyi de açmasın.
@@ -150,6 +157,8 @@ function finishRun() {
   storage.save(save);
   hud.show(false);
   feedback.onEnd();
+  ads.showSponsor(0, game.zoneIndex);
+  ads.flush();
   endScreen.show({
     message: endMessage(),
     score,
@@ -181,6 +190,8 @@ function pause() {
   if (mode !== 'running' && mode !== 'countdown') return;
   mode = 'paused';
   screens.showCountdown(false);
+  ads.showSponsor(1, game.zoneIndex);
+  ads.flush();
   screens.showPause(true);
 }
 
@@ -210,6 +221,7 @@ function tick(dt, rawDt) {
   if (mode === 'running') {
     updateGame(game, dt, TUNING);
     feedback.onFrame(game, sceneTime);
+    ads.onFrame(game);
     quality.sample(rawDt);
     if (game.crashed) {
       mode = 'crashed';
@@ -282,6 +294,7 @@ function bindUi() {
     if (document.hidden) {
       pause();
       audio.suspend();
+      ads.flush();
     } else {
       audio.resume();
     }
@@ -298,5 +311,6 @@ if (flags.debug) {
   window.__game = () => ({ mode, game });
 }
 bindUi();
+ads.load();
 layout();
 createLoop(tick, TUNING.maxDt).start();
