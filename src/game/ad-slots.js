@@ -1,4 +1,5 @@
 import { zoneIndexAt } from './zones.js';
+import { ledState } from './signage.js';
 
 // Yol kenarı reklam slotları lambalar gibi mesafeden türetilir: havuz ya da spawner gerekmez,
 // aynı mesafe her zaman aynı slotu (ve aynı reklamı) verir.
@@ -57,8 +58,11 @@ function isBus(o) {
 
 // Gösterim: slot görüş mesafesine (drawDistance) ilk girdiğinde, gösterdiği reklam için bir kez.
 // Varsayılan metin ve Anıtkabir (book null döndürür) sayılmaz.
-export function createAdTracker(book, tuning) {
+// zones verilirse LED ekranlı bölgede ekran reklamı da sayılır: reklam evresine her girişte bir kez.
+export function createAdTracker(book, tuning, zones = null) {
   const last = { tabela: -1, pano: -1, bina: -1 };
+  const led = { showAd: false, index: 0 };
+  let lastLed = -1;
   // Prototipsiz nesne: "constructor" gibi id'ler Object'in özelliklerine çarpmasın.
   let counts = Object.create(null);
 
@@ -84,6 +88,7 @@ export function createAdTracker(book, tuning) {
           last[kind] = i;
         }
       }
+      this.updateLed(game);
       const items = game.obstacles.items;
       for (let i = 0; i < items.length; i++) {
         const o = items[i];
@@ -91,6 +96,13 @@ export function createAdTracker(book, tuning) {
         // Reklam yokken görülen otobüs işaretlenmez: ads.json sonradan gelirse yine sayılsın.
         o.adSeen = count(book.pick(zoneIndexAt(o.dist, tuning), 'otobus', o.serial));
       }
+    },
+    updateLed(game) {
+      if (!zones || !zones[game.zoneIndex]?.led) return;
+      ledState(game.time, tuning.led, led);
+      if (!led.showAd || led.index === lastLed) return;
+      lastLed = led.index;
+      count(book.pick(game.zoneIndex, 'ekran', led.index));
     },
     countSponsor(ad) {
       count(ad);

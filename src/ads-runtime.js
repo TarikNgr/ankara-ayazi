@@ -9,7 +9,7 @@ export function createAdsRuntime({ view, tuning, zones, text, storage, getSave, 
   const today = localDateString(new Date());
   const images = createAdImages(tuning.ads.path);
   let book = createAdBook([], zones, today, tuning.ads.maxTextLength);
-  let tracker = createAdTracker(book, tuning);
+  let tracker = createAdTracker(book, tuning, zones);
   let lastDistance = 0;
   const sponsors = sponsorEls.map((el) => createSponsor(el, text.sponsorDefault, tuning.ads.path));
   view.ads = { book, images, defaultText: text.sponsorDefault };
@@ -17,7 +17,7 @@ export function createAdsRuntime({ view, tuning, zones, text, storage, getSave, 
   function use(ads) {
     book = createAdBook(ads, zones, today, tuning.ads.maxTextLength);
     // Koşu ortasında gelirse geride kalan slotlar sayılmasın: yalnızca şu andan ileride görünenler.
-    tracker = createAdTracker(book, tuning);
+    tracker = createAdTracker(book, tuning, zones);
     tracker.reset(lastDistance);
     view.ads.book = book;
   }

@@ -118,6 +118,9 @@ export const TUNING = {
     busPanel: { top: 0.5, bottom: 0.72, inset: 0.12 }, // camın altı, stop lambalarının üstü
   },
 
+  // Kızılay LED ekranı: cycle sn'lik döngünün son adShare kesrinde reklam metni gösterilir.
+  led: { cycle: 9, adShare: 0.45 },
+
   countdownSeconds: 3,
   defaultSeed: 1923,
 

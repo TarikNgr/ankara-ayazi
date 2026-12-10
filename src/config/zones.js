@@ -2,12 +2,13 @@
 // obstacleWeights: o bölgede çıkabilecek engeller ve seçilme ağırlıkları (kayıtta olmayan çıkmaz).
 // skyline: kodla çizilen siluet türü (city | castle | trees | tower | monument).
 // background: assets/backgrounds/ içindeki isteğe bağlı görsel; yoksa kodla çizilen arka plan.
+// led: çatıda 3B LED ekran (canlı katman, 'ekran' reklam tipi).
 // powerups/lines: false ise o bölgede power-up ve replik yok. calm: sade ses profili.
 const NIGHT = { skyTop: '#151a3a', skyMid: '#3b2f63', skyHorizon: '#e7a08a', fog: '#8fa6c8', silhouette: '#2a2850', window: '#ffcf7a' };
 
 export const ZONES = [
   {
-    id: 'kizilay', name: 'Kızılay', skyline: 'city', background: 'kizilay.webp', powerups: true, lines: true, calm: false,
+    id: 'kizilay', name: 'Kızılay', skyline: 'kizilay', background: 'kizilay.webp', powerups: true, lines: true, calm: false, led: true,
     palette: NIGHT,
     obstacleWeights: { busParked: 3, busOncoming: 1, ankaray: 1.5, barrierLow: 2, barrierHigh: 2, crowd: 2.5, frost: 0.5 },
   },

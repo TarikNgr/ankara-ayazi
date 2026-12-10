@@ -43,6 +43,7 @@ const PRECACHE = [
   './src/game/powerups.js',
   './src/game/results.js',
   './src/game/rows.js',
+  './src/game/signage.js',
   './src/game/spawner.js',
   './src/game/world.js',
   './src/game/zones.js',

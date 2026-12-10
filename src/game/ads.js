@@ -1,6 +1,6 @@
 // Reklam kayıtlarının doğrulanması ve seçimi. Saf modül: DOM/fetch bilmez, Node'da test edilir.
 // Kayıt biçimi ve kuralları README'de ve config'deki ads.json açıklamasında.
-export const AD_TYPES = ['tabela', 'bina', 'otobus', 'pano', 'sponsor'];
+export const AD_TYPES = ['tabela', 'bina', 'otobus', 'pano', 'sponsor', 'ekran'];
 const ALL_ZONES = '*';
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ELLIPSIS = '…';
