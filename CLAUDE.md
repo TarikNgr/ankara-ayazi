@@ -226,3 +226,22 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
 - Kalite: Düşük = DPR 1, kar yarı, sis düz şerit, siluet ayrıntısı az. Otomatik düşüş oturumun ilk koşusunda gerçek kare sürelerine bakar, yalnızca o oturum için geçerlidir (kaydedilmez); elle seçim kaydedilir.
 - Arka plan görselleri isteğe bağlı: `assets/backgrounds/<bölge>.webp` varsa ufkun üstüne "cover" çizilir, yoksa kodla çizilen siluet; başarısız yükleme oturumda tekrar denenmez. Bölge geçişi 1 sn çapraz geçiş.
 - Debug: `?debug=1&zone=N` koşuyu N. bölgenin başından başlatır.
+- Aşama 5 reklam slotları dekordur. Yol kenarındaki tabela, pano ve bina konumları lambalar gibi mesafeden türetilir (`src/game/ad-slots.js`). Spawner'a ve adalet kuralına dokunmazlar. Hangi reklamın görüneceği `slot indeksi % aktif kayıt sayısı` ile seçilir.
+  - Reklam yazısı yalnızca kameraya bakan yüzeylere yazılır; eğik metin çizilmez. Bu yüzden otobüs reklamı yan gövdede değil, arka/ön paneldedir. Kayıtta `zone: "*"` tüm bölgeler demektir; Anıtkabir bunun dışındadır.
+  - Bina slotu için yol kenarına seyrek, alçak dükkân binaları eklendi.
+- Reklam doğrulaması:
+  - Link yalnızca `http`/`https` olabilir.
+  - Görsel yalnızca `assets/ads/` içindeki bir dosya adı olabilir.
+  - Metin 40 kod noktasında kesilir: 39 karakter + "…".
+  - Bozuk kayıt atlanır ve konsola uyarı yazılır.
+- Reklam gösterimleri:
+  - Her slot, bir koşuda görüş mesafesine ilk girdiğinde bir kez sayılır. Varsayılan metin sayılmaz.
+  - Sayılar koşu bitince, duraklatınca ve sekme gizlenince toplu olarak `save.adImpressions` alanına yazılır.
+  - Koşu Anıtkabir'de biterse ya da duraklatılırsa sponsor alanı gizlenir.
+- Service worker:
+  - Klasik bir scripttir. Sürümü kayıt adresinden alır (`sw.js?v=`), böylece sürüm tek yerde kalır.
+  - `ads.json` için önce ağa, geri kalan her şey için önce önbelleğe bakar.
+  - Önbellek listesi elle tutulur ve bir test onu repodaki dosyalarla karşılaştırır.
+  - Yerelde, yerel ağ IP'lerinde ve Capacitor içinde kaydedilmez. `?sw=1` yerelde kaydı zorlar.
+- Fontlar Fontsource paketlerinden bir kez kopyalandı: Nunito 400/700/800, Playfair Display 700 normal ve 400/700 italik; latin ve latin-ext alt kümeleri, `unicode-range` ile. npm bağımlılığı yoktur.
+- İkonlar `tools/make-icons.mjs` ile bağımlılıksız çizilir (gece göğünde simit). PNG'yi Node'un yerleşik `zlib` modülüyle yazar. Maskable ikonda simit güvenli bölgeye sığacak kadar küçüktür.
