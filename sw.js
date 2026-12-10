@@ -2,7 +2,7 @@
 // VERSION, src/version.js ile aynı olmalı (test denetler). Tarayıcı SW'yi yalnızca bu dosyanın
 // baytları değişince günceller; sürüm burada yazılı olduğundan her sürüm artışı güncelleme demektir.
 // Yeni bir dosya eklenince PRECACHE'e de eklenmeli; tests/pwa.test.js eksik/fazla dosyayı yakalar.
-const VERSION = '0.5.3';
+const VERSION = '0.5.4';
 const PREFIX = 'ankara-ayazi-';
 const CACHE = PREFIX + VERSION;
 const ADS = new URL('./assets/ads/ads.json', self.location.href).href;
@@ -18,6 +18,7 @@ const PRECACHE = [
   './src/config/lines.js',
   './src/config/obstacles.js',
   './src/config/powerups.js',
+  './src/config/roadside.js',
   './src/config/sounds.js',
   './src/config/tuning.js',
   './src/config/zones.js',
@@ -43,6 +44,7 @@ const PRECACHE = [
   './src/game/player.js',
   './src/game/powerups.js',
   './src/game/results.js',
+  './src/game/roadside.js',
   './src/game/rows.js',
   './src/game/signage.js',
   './src/game/spawner.js',
@@ -70,6 +72,8 @@ const PRECACHE = [
   './src/render/powerup-art.js',
   './src/render/props.js',
   './src/render/road.js',
+  './src/render/roadside-props.js',
+  './src/render/roadside.js',
   './src/render/scene.js',
   './src/render/skyline-anitkabir.js',
   './src/render/skyline-historic.js',

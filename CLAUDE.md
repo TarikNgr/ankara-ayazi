@@ -262,3 +262,9 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
   - Yön tuşları (ve WASD) debug olmadan da her zaman çalışır; basılı tutma tekrar etmez, Ctrl/Alt/Cmd kısayolları tarayıcıya bırakılır. Kullanıcı bilgisayarda test etmek istedi; telefonda klavye olmadığı için zararsızdır. `?debug=1` artık yalnızca FPS sayacını ve hitbox'ları açar.
   - Ulus'taki atlı heykel, referans fotoğrafa göre gerçek oranlı at (kavisli boyun, bir ön ayağı kalkık) ve kalpaklı, paltolu binici olarak yeniden çizildi. Sade bronz siluettir, süs yoktur.
   - İki tren var: Ankaray (krem gövde, turuncu-sarı şeritler) ve metro (açık gri gövde, kırmızı kapılar ve burun). İkisi aynı kurallardadır: 3,2 m yükseklik, zıplanamaz, rampadan çıkılır. Bölgeleri gerçek hatlara göredir: Kızılay'da ikisi, Ulus'ta metro. Logo ve yazı yoktur. Çizimleri `src/render/trains.js` içindedir.
+- Görsel parti 4: yol kenarı dokusu (`config/roadside.js`, `game/roadside.js`, `render/roadside*.js`).
+  - Kaldırımın arkasında bölgeye göre ya bina sırası ya da karlı çam sırası durur. Bina stilleri: Kızılay şehir, Ulus tarihî, Kale eski evler, Tunalı kafeler, Çankaya seyrek. Gençlik Parkı ve ODTÜ'de çam, Anıtkabir yolunda çam ve bayrak direkleri var.
+  - Kaldırımda ara ara süs çıkar: simitçi, kestaneci, çay ocağı, otobüs durağı, kardan adam, bank, kar yığını. Ağırlıkları bölge kaydındadır. Anıtkabir'de yalnızca bank ve kar yığını vardır.
+  - Hepsi dekordur ve mesafeden türetilir (karma fonksiyonu, koşu tohumundan bağımsız). Spawner'a, çarpışmaya ve adalet kuralına dokunmaz.
+  - Bina sırası dev pano ve reklam binası yerlerini boş bırakır. Süsler lamba ızgarasında, lambalarla tabelaların arasına düşer.
+  - Düşük kalitede pencere bantları yarıya iner, dikey ayaçlar ve süs ayrıntıları çizilmez.
