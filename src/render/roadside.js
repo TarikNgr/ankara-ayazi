@@ -50,7 +50,7 @@ function facade(ctx, cam, x0, x1, z0, z1, style, detail) {
   if (detail) drawSideBand(ctx, cam, x0, x1, h - 0.35, h, z0, z1, C.cornice);
   if (style.cafe) {
     const side = x0 > 0 ? 1 : -1;
-    drawCafeFront(ctx, cam, side > 0 ? x0 : x1, side, za, zb, seg.seed, seg.variant, detail, near);
+    drawCafeFront(ctx, cam, side > 0 ? x0 : x1, side, za, zb, seg.seed, seg.variant, detail);
   }
 }
 
@@ -112,7 +112,7 @@ function segmentSide(ctx, cam, i, side, edge, cameraDist, far, style, detail) {
     // Bina arasındaki boşluğa (reklam yeri değilse) bir ağaç.
     const g = ROADSIDE.gapTree;
     if (style.kind === 'facade' && !seg.ad && hash01(seg.seed, 3) < g.chance) {
-      pine(ctx, cam, side * (edge + g.offset), seg.dist0 + len / 2 - cameraDist, g.height, detail);
+      pine(ctx, cam, side * (edge + g.offset), seg.dist0 + len / 2 - cameraDist, style.gapTreeHeight ?? g.height, detail);
     }
     return;
   }

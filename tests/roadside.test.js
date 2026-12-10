@@ -166,3 +166,26 @@ test('Tunalı kafe sırası: tente, teras ve config\'deki adlarla tabela çizili
   assert.ok(texts.length > 0);
   for (const t of texts) assert.ok(CAFE_NAMES.includes(t), t);
 });
+
+test('kafe katı Tunalı çizim maliyetini en fazla iki katına çıkarır', async () => {
+  const { drawRoadsideBack } = await import('../src/render/roadside.js');
+  const cam = await camera();
+  const d = ZONES.findIndex((z) => z.id === 'tunali') * TUNING.zoneLength;
+  const count = (detail) => {
+    const s = spyCtx();
+    for (let k = 0; k < 20; k++) drawRoadsideBack(s.ctx, cam, d + 40 + k * 31, TUNING, detail, () => {});
+    return s.log.fills;
+  };
+  const style = ROADSIDE.styles.cafe;
+  const withCafe = [count(true), count(false)];
+  style.cafe = false;
+  const without = [count(true), count(false)];
+  style.cafe = true;
+  assert.ok(withCafe[0] <= without[0] * 2, `Yüksek ${withCafe[0]} / ${without[0]}`);
+  assert.ok(withCafe[1] <= without[1] * 1.5, `Düşük ${withCafe[1]} / ${without[1]}`);
+});
+
+test('Kızılay\'da binalar arası ağaçlar da kamera boyunu aşmaz', () => {
+  const style = ROADSIDE.styles[ZONES.find((z) => z.id === 'kizilay').roadside.style];
+  assert.ok((style.gapTreeHeight ?? ROADSIDE.gapTree.height) < TUNING.camera.height);
+});

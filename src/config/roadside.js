@@ -26,7 +26,7 @@ export const ROADSIDE = {
       fronts: ['#cfc6b4', '#b9b3a8', '#8f97ad', '#d8cdb8'], sides: ['#8e93ac', '#7d8299', '#5f6784', '#9296ab'] },
     // Kızılay meydanı: tek katlı dükkân ve büfe sırası, arada Güvenpark ağaçları. Kamera boyundan
     // (5 m) alçak bina ufkun üstüne çıkmaz; arka plandaki kuleler, LED ekran ve neon açık kalır.
-    square: { kind: 'facade', minHeight: 3.4, maxHeight: 4.4, gapChance: 0.3, shop: true, litShare: 0,
+    square: { kind: 'facade', minHeight: 3.4, maxHeight: 4.4, gapChance: 0.3, gapTreeHeight: 4.3, shop: true, litShare: 0,
       fronts: ['#d8cdb8', '#c9bfae', '#e2d6c0'], sides: ['#8e93ac', '#7d8299', '#9296ab'] },
     historic: { kind: 'facade', minHeight: 7, maxHeight: 11, gapChance: 0.1, shop: true, litShare: 0.5,
       fronts: ['#b7a58c', '#a3927c', '#c4b59c'], sides: ['#7f7590', '#6f6782', '#8a8098'] },
@@ -45,10 +45,11 @@ export const ROADSIDE = {
 
   // Kafe katı: binadan yola uzanan tente, kaldırıma dik tabela, önde masalı teras ve mantar ısıtıcı.
   cafe: {
+    awningDistance: 70, terraceDistance: 25, // tente ve teras (masa, ısıtıcı, tabela yazısı) bu mesafeye kadar
     awningDepth: 1.4, awningBottom: 2.55, awningHeight: 0.2, valance: 0.3,
-    signBottom: 3.0, signHeight: 0.75, signWidth: 1.3, signDepth: 0.1,
-    tables: 2, tableSize: 0.6, tableHeight: 0.75, chairSize: 0.38, chairHeight: 0.85, terraceOffset: 1.0,
-    heaterHeight: 2.2, heaterGlow: 0.9,
+    signBottom: 3.0, signHeight: 0.75, signWidth: 1.8, signDepth: 0.1, signZ: 0.3, signInset: 0.05, signTextRatio: 0.5,
+    tables: 2, tableSize: 0.6, tableHeight: 0.75, chairSize: 0.38, chairHeight: 0.85, chairGap: 0.1, terraceOffset: 1.0,
+    heaterHeight: 2.2, heaterGlow: 0.9, heaterOffset: 0.5, heaterHead: 0.22, pole: 0.04,
     colors: {
       awnings: ['#8a2f3a', '#2f5a4a', '#3b4a7a', '#b5652a'], awningEdge: '#f4f1ea',
       signs: ['#2a2b3d', '#5b2f3b', '#24413a'], signText: '#ffd98f', signFrame: '#c9a04c',
