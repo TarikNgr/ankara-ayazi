@@ -76,3 +76,25 @@ test('yön tuşları debug olmadan da hareket üretir', () => {
     globalThis.window = prevWindow;
   }
 });
+
+test('basılı tutulan tuş tekrar etmez, kısayollar ve büyük harf WASD doğru işlenir', () => {
+  const listeners = {};
+  const fakeTarget = () => ({ addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener() {} });
+  const prevWindow = globalThis.window;
+  globalThis.window = fakeTarget();
+  try {
+    const actions = [];
+    let prevented = 0;
+    attachInput(fakeTarget(), (a) => actions.push(a), { threshold: 30 });
+    const key = (k, extra = {}) => listeners.keydown({ key: k, repeat: false, preventDefault() { prevented++; }, ...extra });
+    key('ArrowUp');
+    key('ArrowUp', { repeat: true });
+    key('d', { ctrlKey: true });
+    key('ArrowLeft', { altKey: true });
+    key('W');
+    assert.deepEqual(actions, ['up', 'up']);
+    assert.equal(prevented, 2);
+  } finally {
+    globalThis.window = prevWindow;
+  }
+});

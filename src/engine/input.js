@@ -70,7 +70,9 @@ export function attachInput(element, onAction, { threshold }) {
     for (let i = 0; i < touches.length; i++) tracker.end(touches[i].identifier);
   }
   function onKey(e) {
-    const action = KEY_ACTIONS[e.key];
+    // Basılı tutmak tekrar üretmesin; Ctrl/Alt/Cmd kısayolları tarayıcıya kalsın.
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const action = KEY_ACTIONS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (action) {
       e.preventDefault();
       onAction(action);

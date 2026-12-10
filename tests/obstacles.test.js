@@ -142,6 +142,6 @@ test('trenler gerçek hatlarına göre bölgelerde çıkar', () => {
   const w = (id) => ZONES.find((z) => z.id === id).obstacleWeights;
   assert.ok(w('kizilay').ankaray > 0 && w('kizilay').metro > 0);
   assert.ok(w('ulus').metro > 0);
-  assert.ok(w('tunali').ankaray > 0);
+  assert.equal(w('tunali').ankaray, undefined); // Tunalı'dan raylı hat geçmez
   assert.equal(w('anitkabir').metro, undefined);
 });

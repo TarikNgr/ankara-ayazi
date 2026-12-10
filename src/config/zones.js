@@ -56,7 +56,7 @@ export const ZONES = [
   {
     id: 'tunali', name: 'Tunalı Hilmi', skyline: 'tunali', background: 'tunali.webp', powerups: true, lines: true, calm: false,
     palette: { ...NIGHT, ...MODERN, skyMid: '#40306a', skyHorizon: '#f0a684', window: '#ffd98f' },
-    obstacleWeights: { crowd: 2.5, busParked: 2, busOncoming: 1, ankaray: 1, barrierHigh: 2, barrierLow: 1.5, frost: 0.5 },
+    obstacleWeights: { crowd: 2.5, busParked: 2, busOncoming: 1, barrierHigh: 2, barrierLow: 1.5, frost: 0.5 },
   },
   {
     id: 'cankaya', name: 'Çankaya · Atakule', skyline: 'cankaya', background: 'cankaya.webp', powerups: true, lines: true, calm: false,
