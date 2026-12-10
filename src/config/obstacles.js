@@ -13,9 +13,15 @@ export const OBSTACLE_TYPES = {
     kind: 'platform', length: 12, height: 2.0, width: 1.8, speed: 8, blocking: true,
     colors: { body: '#d0262d', bodyDark: '#9e1c22', roof: '#e9e4e2', glass: 'rgba(28,32,52,0.88)', fog: 'rgba(255,255,255,0.28)', light: '#fff1c4', stripe: '#f4f1ea', led: '#ffb43a', ledBg: '#16161c', tail: '#ff3d3d', plate: '#eef0f4', bumper: '#2a2b33' },
   },
+  // İki tren aynı kurallardadır (zıplanamaz, rampadan çıkılır); yalnızca görünüşleri farklıdır.
+  // Ankaray: krem gövde, turuncu-sarı şeritler. Metro: açık gri gövde, kırmızı kapılar ve ön yüz.
   ankaray: {
     kind: 'platform', length: 24, height: 3.2, width: 1.9, rampChance: 0.7, blocking: true,
-    colors: { body: '#c9ced8', bodyDark: '#9aa1ae', roof: '#8d95a6', glass: 'rgba(40,50,80,0.85)', stripe: '#b23a48' },
+    colors: { body: '#ece6d8', bodyDark: '#b9b2a4', roof: '#9a9fae', glass: 'rgba(30,38,62,0.9)', gap: '#3a3d4a', orange: '#ec6b23', yellow: '#f4b630', light: '#fff1c4', under: '#4a4c56' },
+  },
+  metro: {
+    kind: 'platform', length: 24, height: 3.2, width: 1.9, rampChance: 0.7, blocking: true,
+    colors: { body: '#e3e6ec', bodyDark: '#a9aebb', roof: '#8c93a3', glass: 'rgba(30,38,62,0.9)', gap: '#3a3d4a', red: '#d8262f', redDark: '#a51c24', light: '#fff1c4', under: '#4a4c56' },
   },
   ramp: {
     kind: 'ramp', length: 10, height: 0, width: 1.9, blocking: false,

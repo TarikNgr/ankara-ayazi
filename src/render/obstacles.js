@@ -1,5 +1,6 @@
 import { OBSTACLE_TYPES } from '../config/obstacles.js';
-import { drawBus, drawAnkaray } from './vehicles.js';
+import { drawBus } from './vehicles.js';
+import { drawAnkaray, drawMetro } from './trains.js';
 import { drawRamp, drawSwan, drawBarrierLow, drawBarrierHigh, drawCrowd, drawFrost } from './props.js';
 import { drawFenceLow, drawStoneBarrier } from './calm-props.js';
 
@@ -8,6 +9,7 @@ const DRAWERS = {
   busParked: drawBus,
   busOncoming: drawBus,
   ankaray: drawAnkaray,
+  metro: drawMetro,
   ramp: drawRamp,
   swan: drawSwan,
   barrierLow: drawBarrierLow,

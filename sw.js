@@ -79,6 +79,7 @@ const PRECACHE = [
   './src/render/skyline-nature.js',
   './src/render/skylines.js',
   './src/render/snow.js',
+  './src/render/trains.js',
   './src/render/vehicles.js',
   './src/render/view.js',
   './src/ui/character-select.js',

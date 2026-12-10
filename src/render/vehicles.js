@@ -86,19 +86,3 @@ export function drawBus(ctx, cam, o, playerDist, time, tuning, c) {
   if (o.speed > 0) busFront(ctx, cam, R, o, cx, z0, c);
   else busRear(ctx, R, o, c);
 }
-
-export function drawAnkaray(ctx, cam, o, playerDist, time, tuning, c) {
-  const z0 = o.dist - playerDist + cam.playerZ;
-  const z1 = z0 + o.length;
-  const x0 = o.lane * tuning.laneWidth - o.width / 2;
-  const x1 = x0 + o.width;
-  if (!drawBox(ctx, cam, x0, x1, 0, o.height, z0, z1, c.body, c.bodyDark, c.roof)) return;
-  drawSideBand(ctx, cam, x0, x1, o.height * 0.5, o.height * 0.8, z0 + 0.5, z1 - 0.5, c.glass);
-  drawSideBand(ctx, cam, x0, x1, o.height * 0.3, o.height * 0.38, z0, z1, c.stripe);
-  if (z0 <= cam.nearZ || !frontRect(cam, x0, x1, 0, o.height, z0, R)) return;
-  ctx.fillStyle = c.glass;
-  ctx.fillRect(R.x + R.w * 0.1, R.y + R.h * 0.15, R.w * 0.35, R.h * 0.35);
-  ctx.fillRect(R.x + R.w * 0.55, R.y + R.h * 0.15, R.w * 0.35, R.h * 0.35);
-  ctx.fillStyle = c.stripe;
-  ctx.fillRect(R.x, R.y + R.h * 0.62, R.w, R.h * 0.08);
-}
