@@ -30,6 +30,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 | Parametre | Ne yapar |
 |---|---|
 | `?debug=1` | FPS sayacını, çarpışma kutularını ve klavye kontrolünü (oklar) açar. |
+| `?debug=1&hitbox=0` | Debug açık ama çarpışma kutuları gizli (temiz ekran görüntüsü için). |
 | `?seed=N` | Engel dizilimini sabitler; aynı durum tekrar üretilir. |
 | `?debug=1&zone=N` | Koşuyu N. bölgenin başından başlatır (0 = Kızılay, 7 = Anıtkabir yolu). |
 | `?nosw=1` | Service worker'ı kaydetmez. |
@@ -66,7 +67,7 @@ Reklamlar `assets/ads/ads.json` dosyasından okunur. Dosya boşsa, yoksa ya da b
 |---|---|---|
 | `id` | evet | Benzersiz ad. Gösterim sayısı bu adla tutulur. |
 | `zone` | evet | Bölge kimliği (aşağıdaki tabloya bak) ya da tüm bölgeler için `"*"`. |
-| `type` | evet | `tabela` (yol kenarı levhası), `bina` (dükkân cephesi), `otobus` (EGO otobüsünün arkası/önü), `pano` (dev pano), `sponsor` (bitiş ve duraklat ekranı). |
+| `type` | evet | `tabela` (yol kenarı levhası), `bina` (dükkân cephesi), `otobus` (EGO otobüsünün arkası/önü), `pano` (dev pano), `ekran` (Kızılay'da çatıdaki dev LED ekran; görüntüyle sırayla gösterilir), `sponsor` (bitiş ve duraklat ekranı). |
 | `text` | `text` ya da `image` | En fazla 40 karakter. Uzunsa kısaltılır ve "…" ile biter. |
 | `image` | `text` ya da `image` | `assets/ads/` içindeki dosyanın adı (örn. `cayci.webp`). Alt klasör ya da `..` kabul edilmez. Görsel yüklenemezse `text` gösterilir. |
 | `link` | hayır | Yalnızca `http`/`https`. Linke yalnızca sponsor alanından gidilebilir; oyun sırasında hiçbir reklam tıklanamaz. Link yeni sekmede açılır. |

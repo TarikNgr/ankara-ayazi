@@ -1,3 +1,5 @@
+import { kizilay } from './skyline-kizilay.js';
+
 // Bölge silüetleri: ufkun üstünde sade, düz renkli şekiller. detail=false (Düşük kalite)
 // pencere ve ağaç sayısını azaltır. Gerçek yapılar stilize ve ayrıntısız çizilir.
 
@@ -101,4 +103,4 @@ export function monument(ctx, width, horizonY, p, rng, detail) {
   }
 }
 
-export const SKYLINES = { city, castle, trees, tower, monument };
+export const SKYLINES = { city, castle, trees, tower, monument, kizilay };

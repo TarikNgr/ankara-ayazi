@@ -6,11 +6,12 @@
 export const OBSTACLE_TYPES = {
   busParked: {
     kind: 'platform', length: 12, height: 2.0, width: 1.8, rampChance: 0.3, blocking: false,
-    colors: { body: '#3f8f9a', bodyDark: '#2c6a73', roof: '#d9e4e8', glass: 'rgba(200,225,240,0.75)', fog: 'rgba(255,255,255,0.35)', light: '#ffe6a8', stripe: '#f2efe4' },
+    // Kırmızı gövde + beyaz kuşak: kentin otobüslerine benzer, logo/arma yok.
+    colors: { body: '#d0262d', bodyDark: '#9e1c22', roof: '#e9e4e2', glass: 'rgba(28,32,52,0.88)', fog: 'rgba(255,255,255,0.28)', light: '#fff1c4', stripe: '#f4f1ea', led: '#ffb43a', ledBg: '#16161c', tail: '#ff3d3d', plate: '#eef0f4', bumper: '#2a2b33' },
   },
   busOncoming: {
     kind: 'platform', length: 12, height: 2.0, width: 1.8, speed: 8, blocking: true,
-    colors: { body: '#3f8f9a', bodyDark: '#2c6a73', roof: '#d9e4e8', glass: 'rgba(200,225,240,0.75)', fog: 'rgba(255,255,255,0.35)', light: '#fff4cc', stripe: '#f2efe4' },
+    colors: { body: '#d0262d', bodyDark: '#9e1c22', roof: '#e9e4e2', glass: 'rgba(28,32,52,0.88)', fog: 'rgba(255,255,255,0.28)', light: '#fff1c4', stripe: '#f4f1ea', led: '#ffb43a', ledBg: '#16161c', tail: '#ff3d3d', plate: '#eef0f4', bumper: '#2a2b33' },
   },
   ankaray: {
     kind: 'platform', length: 24, height: 3.2, width: 1.9, rampChance: 0.7, blocking: true,
@@ -26,15 +27,24 @@ export const OBSTACLE_TYPES = {
   },
   barrierLow: {
     kind: 'low', length: 0.6, height: 1.0, width: 1.8, blocking: false,
-    colors: { red: '#d23b3b', white: '#f4f4f4', leg: '#555a66' },
+    colors: { red: '#d23b3b', white: '#f4f4f4', leg: '#555a66', cone: '#ff7a1a', coneBand: '#f4f4f4', lamp: '#ffc233', lampGlow: 'rgba(255,194,51,0.28)' },
   },
   barrierHigh: {
     kind: 'high', length: 0.6, bottom: 1.0, height: 3.0, width: 1.9, blocking: false,
-    colors: { sign: '#f2c230', text: '#1b1b22', red: '#d23b3b', white: '#f4f4f4', post: '#555a66' },
+    colors: { sign: '#f2c230', text: '#1b1b22', red: '#d23b3b', white: '#f4f4f4', post: '#555a66', lamp: '#ffc233', lampGlow: 'rgba(255,194,51,0.28)' },
   },
   crowd: {
     kind: 'wall', length: 4, height: 2.2, width: 1.9, blocking: true,
-    colors: { coats: ['#3b4a6b', '#6b3b4a', '#4a6b3b', '#5a4a3a', '#2f2f3f'], skin: '#e8c4a0', hats: ['#c8323a', '#2c4a7a', '#f2b34c'] },
+    // Kışlık kalabalık: mont, atkı, bere ya da saç, bazılarında çanta; boy ve ten kişiden kişiye değişir.
+    colors: {
+      coats: ['#2f3a57', '#5b2f3b', '#3f5a3a', '#6b5440', '#26262f', '#7a7f8c', '#8a3a2e'],
+      skins: ['#f0cfae', '#d9aa83', '#b98563', '#8d5f43'],
+      hats: ['#c8323a', '#2c4a7a', '#f2b34c', '#3b3b45'],
+      scarves: ['#d94f3a', '#f2b34c', '#3f7fbf', '#e8e2d4', '#7a3f8f'],
+      hair: ['#2a1d16', '#5a3a22', '#1a1a1f', '#8a6a4a'],
+      legs: '#1f2230',
+      bag: '#4a3528',
+    },
   },
   // Anıtkabir yolu için sade, nötr engeller.
   fenceLow: {

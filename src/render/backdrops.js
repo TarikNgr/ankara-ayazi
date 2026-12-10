@@ -64,17 +64,21 @@ export function createBackdrops(basePath, fadeDuration) {
       if (!canvases.has(next)) build(next, view, detail, colors, seed);
     },
     // Geçiş sürerken eski arka plan altta, yenisi artan saydamlıkla üstte.
-    draw(ctx, width, height, time) {
+    // live(ctx, zoneIndex, alpha): önbelleğin üstüne her karede çizilen canlı katman (LED, neon).
+    draw(ctx, width, height, time, live) {
       const t = (time - fadeStart) / fadeDuration;
       const old = previous >= 0 ? canvases.get(previous) : null;
       if (old && t >= 0 && t < 1) {
         ctx.drawImage(old, 0, 0, width, height);
+        live(ctx, previous, 1);
         ctx.globalAlpha = t;
         ctx.drawImage(canvases.get(current), 0, 0, width, height);
+        live(ctx, current, t);
         ctx.globalAlpha = 1;
         return;
       }
       ctx.drawImage(canvases.get(current), 0, 0, width, height);
+      live(ctx, current, 1);
     },
   };
 }

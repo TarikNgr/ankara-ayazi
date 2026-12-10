@@ -54,6 +54,12 @@ export const END_MESSAGES = [
 ];
 
 // Engel tabelalarında yazan kısa metinler.
+// Otobüs LED hat tabelası (sıra numarasıyla döner).
+export const BUS_ROUTES = ['KIZILAY', 'ULUS', 'ÇANKAYA', 'ODTÜ', 'DİKMEN', 'ORTA AÇILIN'];
+
+// Kızılay'daki kırmızı neon yazı (gerçek dükkân adı değil).
+export const NEON_TEXT = 'LOVE';
+
 export const SIGN_TEXT = {
   barrierHigh: 'YOL ÇALIŞMASI',
 };

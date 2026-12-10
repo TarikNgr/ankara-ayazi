@@ -8,6 +8,7 @@ import {
   isRocket, rocketAltitude, applyMagnet, effectOf,
 } from './powerups.js';
 import { speedAt } from './world.js';
+import { updateCameraLift } from './camera.js';
 import { zoneIndexAt, roundAt } from './zones.js';
 import { createEvents, resetEvents, recordPlayerEvents, detectNearMiss } from './events.js';
 
@@ -33,6 +34,8 @@ export function createGame(seed, characterId, tuning, startDistance = 0) {
     crashed: false,
     slowUntil: 0,
     surfaceY: 0,
+    cameraLift: 0, // kameranın taban yüksekliğe eklenen kısmı (m)
+    cameraGround: 0,
     inFrost: false,
     events: createEvents(),
     zoneIndex: zoneIndexAt(startDistance, tuning),
@@ -136,6 +139,7 @@ export function updateGame(game, dt, tuning) {
   updateObstacles(game.obstacles, game.distance, dt, tuning);
   updatePower(game, dt, tuning);
   movePlayer(game, dt, tuning);
+  updateCameraLift(game, dt, tuning);
   recordPlayerEvents(game.events, p, game.lastState, game.lastLane, game.lastGrounded, game.lastVy);
   game.lastVy = p.vy;
   game.lastState = p.state;

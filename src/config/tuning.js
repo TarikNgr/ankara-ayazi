@@ -27,7 +27,13 @@ export const TUNING = {
   maxSpeedMultiplier: 2.2,
 
   // focal/playerZ ≈ 0.15 × ekran genişliği: 3 şerit dar telefon ekranına sığar, karakter yeterince büyük kalır.
-  camera: { height: 5, playerZ: 5, focalFactor: 0.75, horizonRatio: 0.34, nearZ: 0.5, drawDistance: 150 },
+  camera: {
+    height: 5, playerZ: 5, focalFactor: 0.75, horizonRatio: 0.34, nearZ: 0.5, drawDistance: 150,
+    // Otobüs/vagon üstünde kamera, bastığı yüksekliğin followRatio kadarı yükselir; followRate (1/sn)
+    // yumuşatma hızı: büyüdükçe kamera daha çabuk yetişir.
+    followRatio: 0.9,
+    followRate: 5,
+  },
 
   collect: { radiusX: 0.9, radiusZ: 1.0, radiusY: 0.9, playerMidHeight: 0.7, itemHeight: 0.6, poolSize: 120 },
 
@@ -113,10 +119,14 @@ export const TUNING = {
     buildingSpacing: 240,
     buildingOffset: 120,
     sign: { width: 2, height: 1, bottom: 1.4, sideOffset: 0.85 },
-    billboard: { width: 7, height: 3, bottom: 3.2, gap: 3.8, legWidth: 0.25 },
+    // Dev pano: tek kalın ayak, altında bakım platformu, üstte kollu spot lambaları.
+    billboard: { width: 7, height: 3, bottom: 4.2, gap: 3.8, poleWidth: 0.7, platformDepth: 1, lampCount: 4, lampArm: 0.9 },
     building: { gap: 0.8, width: 6, depth: 12, height: 6.5, bannerBottom: 2.6, bannerTop: 3.6 },
     busPanel: { top: 0.5, bottom: 0.72, inset: 0.12 }, // camın altı, stop lambalarının üstü
   },
+
+  // Kızılay LED ekranı: cycle sn'lik döngünün son adShare kesrinde reklam metni gösterilir.
+  led: { cycle: 9, adShare: 0.45 },
 
   countdownSeconds: 3,
   defaultSeed: 1923,
@@ -142,5 +152,9 @@ export const TUNING = {
     adBuildingSide: '#9aa6c2',
     adBuildingRoof: '#eef3fb',
     adShopWindow: 'rgba(255,207,122,0.85)',
+    adPole: '#8d93a3',
+    adPlatform: '#4b5060',
+    adLamp: '#fff3c9',
+    adLampWash: 'rgba(255,214,150,0.16)',
   },
 };

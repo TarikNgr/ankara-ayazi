@@ -2,7 +2,7 @@
 // VERSION, src/version.js ile aynı olmalı (test denetler). Tarayıcı SW'yi yalnızca bu dosyanın
 // baytları değişince günceller; sürüm burada yazılı olduğundan her sürüm artışı güncelleme demektir.
 // Yeni bir dosya eklenince PRECACHE'e de eklenmeli; tests/pwa.test.js eksik/fazla dosyayı yakalar.
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 const PREFIX = 'ankara-ayazi-';
 const CACHE = PREFIX + VERSION;
 const ADS = new URL('./assets/ads/ads.json', self.location.href).href;
@@ -34,6 +34,7 @@ const PRECACHE = [
   './src/feedback.js',
   './src/game/ad-slots.js',
   './src/game/ads.js',
+  './src/game/camera.js',
   './src/game/collectibles.js',
   './src/game/events.js',
   './src/game/game.js',
@@ -43,6 +44,7 @@ const PRECACHE = [
   './src/game/powerups.js',
   './src/game/results.js',
   './src/game/rows.js',
+  './src/game/signage.js',
   './src/game/spawner.js',
   './src/game/world.js',
   './src/game/zones.js',
@@ -69,6 +71,7 @@ const PRECACHE = [
   './src/render/props.js',
   './src/render/road.js',
   './src/render/scene.js',
+  './src/render/skyline-kizilay.js',
   './src/render/skylines.js',
   './src/render/snow.js',
   './src/render/vehicles.js',

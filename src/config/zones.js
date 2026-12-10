@@ -2,13 +2,21 @@
 // obstacleWeights: o bölgede çıkabilecek engeller ve seçilme ağırlıkları (kayıtta olmayan çıkmaz).
 // skyline: kodla çizilen siluet türü (city | castle | trees | tower | monument).
 // background: assets/backgrounds/ içindeki isteğe bağlı görsel; yoksa kodla çizilen arka plan.
+// led: çatıda 3B LED ekran (canlı katman, 'ekran' reklam tipi).
 // powerups/lines: false ise o bölgede power-up ve replik yok. calm: sade ses profili.
 const NIGHT = { skyTop: '#151a3a', skyMid: '#3b2f63', skyHorizon: '#e7a08a', fog: '#8fa6c8', silhouette: '#2a2850', window: '#ffcf7a' };
 
 export const ZONES = [
   {
-    id: 'kizilay', name: 'Kızılay', skyline: 'city', background: 'kizilay.webp', powerups: true, lines: true, calm: false,
-    palette: NIGHT,
+    id: 'kizilay', name: 'Kızılay', skyline: 'kizilay', background: 'kizilay.webp', powerups: true, lines: true, calm: false, led: true,
+    // Kızılay'a özel tonlar: mavi cam kule, AVM cephesi, LED ekran ve kırmızı neon.
+    palette: {
+      ...NIGHT,
+      facade: '#4a4d6c', facadeWindow: 'rgba(200,210,235,0.35)', glass: '#263f78', glassLit: 'rgba(140,180,240,0.45)',
+      towerStrip: '#c9cfdc', trees: '#1c2238', ledFrame: '#0e1022',
+      ledBase: '#16348c', ledCore: '#f2f7ff', ledBlob: '#6cc0ff', ledSide: '#2b4fae',
+      ledAdBase: '#f6f3ea', ledAdSide: '#cfcabd', ledText: '#14172a', neon: '#ff2a55', neonCore: '#ff6f8a',
+    },
     obstacleWeights: { busParked: 3, busOncoming: 1, ankaray: 1.5, barrierLow: 2, barrierHigh: 2, crowd: 2.5, frost: 0.5 },
   },
   {

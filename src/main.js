@@ -248,7 +248,7 @@ function tick(dt, rawDt) {
   // Duraklatmada son kare kalır: sahne boşuna yeniden çizilmez (yeniden boyutlanma hariç).
   if (mode !== 'paused' || needsDraw) {
     updateSnow(view.snow, dt, sceneTime, TUNING);
-    drawScene(view, game, TUNING, flags.debug);
+    drawScene(view, game, TUNING, flags.hitbox);
     needsDraw = false;
   }
   hud.update(game.collected, game.distance, game.power);

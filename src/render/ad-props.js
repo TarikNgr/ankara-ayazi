@@ -1,4 +1,5 @@
 import { drawBox, frontRect } from './box3d.js';
+import { project } from '../engine/projection.js';
 import { drawAdFace } from './ad-face.js';
 import { slotRange, slotDist, signSide } from '../game/ad-slots.js';
 import { zoneIndexAt } from '../game/zones.js';
@@ -7,6 +8,8 @@ import { zoneIndexAt } from '../game/zones.js';
 // Anıtkabir bölgesinde (calm) hiçbiri, varsayılan metin dahil, çizilmez.
 const R = { x: 0, y: 0, w: 0, h: 0, scale: 0 };
 const range = { first: 0, last: 0 };
+const P0 = { x: 0, y: 0, scale: 0 };
+const P1 = { x: 0, y: 0, scale: 0 };
 
 function roadEdge(tuning) {
   return (tuning.laneWidth * tuning.laneCount) / 2 + tuning.world.sidewalkWidth;
@@ -27,19 +30,60 @@ function drawSign(ctx, cam, i, z, ad, ads, tuning) {
   face(ctx, cam, cx - s.width / 2 + 0.06, cx + s.width / 2 - 0.06, s.bottom + 0.06, top - 0.06, z, ad, ads, tuning);
 }
 
+// Spot lambası: panonun üstünden öne uzanan kol ve ucunda parlak kafa.
+function lamp(ctx, cam, x, yTop, z, arm, c) {
+  if (!project(cam, x, yTop, z, P0) || !project(cam, x, yTop + arm * 0.6, z - arm, P1)) return;
+  ctx.strokeStyle = c.lampPost;
+  ctx.lineWidth = Math.max(1, P0.scale * 0.06);
+  ctx.beginPath();
+  ctx.moveTo(P0.x, P0.y);
+  ctx.lineTo(P1.x, P1.y);
+  ctx.stroke();
+  ctx.fillStyle = c.adLamp;
+  ctx.beginPath();
+  ctx.arc(P1.x, P1.y, Math.max(1, P1.scale * 0.14), 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Ayaktaki merdiven: yalnızca yakındayken (ayak ekranda yeterince genişse) çizilir.
+function ladder(ctx, cam, x, y0, y1, z, c) {
+  if (!project(cam, x, y0, z, P0) || !project(cam, x, y1, z, P1) || P0.scale * 0.25 < 4) return;
+  const half = P0.scale * 0.12;
+  ctx.strokeStyle = c.lampPost;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(P0.x - half, P0.y);
+  ctx.lineTo(P1.x - half, P1.y);
+  ctx.moveTo(P0.x + half, P0.y);
+  ctx.lineTo(P1.x + half, P1.y);
+  const steps = 10;
+  for (let k = 1; k < steps; k++) {
+    const y = P0.y + ((P1.y - P0.y) * k) / steps;
+    ctx.moveTo(P0.x - half, y);
+    ctx.lineTo(P0.x + half, y);
+  }
+  ctx.stroke();
+}
+
 function drawBillboard(ctx, cam, i, z, ad, ads, tuning) {
   const b = tuning.ads.billboard;
   const c = tuning.colors;
-  const side = signSide(i);
-  const cx = side * (roadEdge(tuning) + b.gap + b.width / 2);
+  const cx = signSide(i) * (roadEdge(tuning) + b.gap + b.width / 2);
   const top = b.bottom + b.height;
-  const leg = b.legWidth;
-  for (let k = -1; k <= 1; k += 2) {
-    const lx = cx + k * b.width * 0.3;
-    drawBox(ctx, cam, lx - leg / 2, lx + leg / 2, 0, b.bottom, z + 0.2, z + 0.2 + leg, c.lampPost, c.lampPost, c.lampPost);
+  const half = b.width / 2;
+  const pw = b.poleWidth / 2;
+  drawBox(ctx, cam, cx - pw, cx + pw, 0, b.bottom, z + 0.3, z + 0.3 + b.poleWidth, c.adPole, c.adPlatform, c.adPole);
+  ladder(ctx, cam, cx, 0.3, b.bottom - 0.2, z + 0.28, c);
+  drawBox(ctx, cam, cx - half - 0.2, cx + half + 0.2, b.bottom - 0.25, b.bottom, z - b.platformDepth, z + 0.3, c.adPlatform, c.adPlatform, c.adPole);
+  drawBox(ctx, cam, cx - half, cx + half, b.bottom, top, z, z + 0.25, c.adFrame, c.adFrame, c.adFrame);
+  if (z <= cam.nearZ || !frontRect(cam, cx - half + 0.15, cx + half - 0.15, b.bottom + 0.15, top - 0.15, z, R)) return;
+  drawAdFace(ctx, R.x, R.y, R.w, R.h, ad, ads, tuning);
+  // Spotların panoya vuran sıcak ışığı: üst yarıda yarı saydam bant (gradient yok).
+  ctx.fillStyle = c.adLampWash;
+  ctx.fillRect(R.x, R.y, R.w, R.h * 0.45);
+  for (let k = 0; k < b.lampCount; k++) {
+    lamp(ctx, cam, cx - half + (b.width * (k + 0.5)) / b.lampCount, top, z, b.lampArm, c);
   }
-  drawBox(ctx, cam, cx - b.width / 2, cx + b.width / 2, b.bottom, top, z, z + 0.25, c.adFrame, c.adFrame, c.adFrame);
-  face(ctx, cam, cx - b.width / 2 + 0.15, cx + b.width / 2 - 0.15, b.bottom + 0.15, top - 0.15, z, ad, ads, tuning);
 }
 
 // Alçak dükkân binası: krem cephe, mavimsi gölge, karlı çatı, sıcak vitrin; cephede afiş şeridi.

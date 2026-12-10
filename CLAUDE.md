@@ -245,3 +245,13 @@ _(Claude Code buraya yaptığı teknik kararları ve nedenlerini kısaca ekler.)
   - Yerelde, yerel ağ IP'lerinde ve Capacitor içinde kaydedilmez. `?sw=1` yerelde kaydı zorlar.
 - Fontlar Fontsource paketlerinden bir kez kopyalandı: Nunito 400/700/800, Playfair Display 700 normal ve 400/700 italik; latin ve latin-ext alt kümeleri, `unicode-range` ile. npm bağımlılığı yoktur.
 - İkonlar `tools/make-icons.mjs` ile bağımlılıksız çizilir (gece göğünde simit). PNG'yi Node'un yerleşik `zlib` modülüyle yazar. Maskable ikonda simit güvenli bölgeye sığacak kadar küçüktür.
+- Görsel iyileştirme: kullanıcının `fotograflar/` klasöründeki referanslara bakılarak çizimler kodla yenilendi. Fotoğraflar oyuna ve repoya girmez (`.gitignore`), çünkü çoğu internetten alınmış ve telifli.
+  - Kızılay'a özel siluet: mavi camlı kule, köşesi kesik AVM, Güvenpark.
+  - Çatıda 3B LED ekran: görüntü ile `ekran` reklamı sırayla gösterilir.
+  - Kırmızı neon "LOVE" yazısı. Kullanıcı kararı: "LOVE SHOP" değil, çünkü o gerçek bir dükkân adı.
+  - LED ekran ve neon canlı katmandır: statik arka plan önbelleğinin üstüne her karede çizilir. Bölge geçişinde arka planla aynı saydamlıkla görünür.
+- EGO otobüsü kırmızı gövde, beyaz kuşak ve turuncu LED hat tabelasıyla çizilir. Logo ve arma yoktur. Hat adları `BUS_ROUTES`'tan gelir.
+- Dev pano tek ayaklıdır; altında platform, ayağında merdiven, üstünde spot lambaları vardır.
+- Kalabalıktaki kişiler, engelin sıra numarasından türetilen deterministik çeşitlilikle çizilir.
+- Kamera otobüs ya da vagon üstünde oyuncuyla birlikte yükselir: bastığı yüksekliğin %90'ı kadar, üstel yumuşatmayla. Zıplamaları izlemez. Neden: sabit 5 m'lik kamera vagon (3,2 m) üstünde çatıya yaklaşıyordu ve görüntü "yakınlaşıp çöküyor" gibi görünüyordu (kullanıcı iPhone'da bildirdi).
+- `sw.js` içindeki önbellek listesi `node tools/precache.mjs` ile yeniden üretilir.
