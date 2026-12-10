@@ -143,3 +143,49 @@ test('Düşük kalite orman ve şehir çizimini belirgin azaltır', async () => 
     assert.ok(lo.log.fills < hi.log.fills * 0.7, `${id}: ${lo.log.fills} / ${hi.log.fills}`);
   }
 });
+
+test('Kızılay\'da yol kenarı binaları kamera boyunu aşmaz (LED ekran ve neon görünür kalır)', () => {
+  const style = ROADSIDE.styles[ZONES.find((z) => z.id === 'kizilay').roadside.style];
+  assert.ok(style.maxHeight < TUNING.camera.height, `${style.maxHeight}`);
+});
+
+test('Tunalı kafe sırası: tente, teras ve config\'deki adlarla tabela çizilir', async () => {
+  const { CAFE_NAMES } = await import('../src/config/lines.js');
+  assert.ok(CAFE_NAMES.length >= 6);
+  for (const n of CAFE_NAMES) assert.ok([...n].length <= 10, n);
+  assert.ok(ROADSIDE.styles[ZONES.find((z) => z.id === 'tunali').roadside.style].cafe);
+  const { drawRoadsideBack } = await import('../src/render/roadside.js');
+  const cam = await camera();
+  const texts = [];
+  const ctx = new Proxy({ globalAlpha: 1 }, {
+    get(o, k) { if (k in o) return o[k]; if (k === 'fillText') return (t) => texts.push(t); return () => {}; },
+    set(o, k, v) { o[k] = v; return true; },
+  });
+  const d = ZONES.findIndex((z) => z.id === 'tunali') * TUNING.zoneLength;
+  for (let k = 0; k < 20; k++) drawRoadsideBack(ctx, cam, d + k * 30, TUNING, true, () => {});
+  assert.ok(texts.length > 0);
+  for (const t of texts) assert.ok(CAFE_NAMES.includes(t), t);
+});
+
+test('kafe katı Tunalı çizim maliyetini en fazla iki katına çıkarır', async () => {
+  const { drawRoadsideBack } = await import('../src/render/roadside.js');
+  const cam = await camera();
+  const d = ZONES.findIndex((z) => z.id === 'tunali') * TUNING.zoneLength;
+  const count = (detail) => {
+    const s = spyCtx();
+    for (let k = 0; k < 20; k++) drawRoadsideBack(s.ctx, cam, d + 40 + k * 31, TUNING, detail, () => {});
+    return s.log.fills;
+  };
+  const style = ROADSIDE.styles.cafe;
+  const withCafe = [count(true), count(false)];
+  style.cafe = false;
+  const without = [count(true), count(false)];
+  style.cafe = true;
+  assert.ok(withCafe[0] <= without[0] * 2, `Yüksek ${withCafe[0]} / ${without[0]}`);
+  assert.ok(withCafe[1] <= without[1] * 1.5, `Düşük ${withCafe[1]} / ${without[1]}`);
+});
+
+test('Kızılay\'da binalar arası ağaçlar da kamera boyunu aşmaz', () => {
+  const style = ROADSIDE.styles[ZONES.find((z) => z.id === 'kizilay').roadside.style];
+  assert.ok((style.gapTreeHeight ?? ROADSIDE.gapTree.height) < TUNING.camera.height);
+});
