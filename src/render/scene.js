@@ -8,7 +8,7 @@ import { drawRoadsideAds, drawBusAd } from './ad-props.js';
 import { drawHitboxes } from './debug-draw.js';
 import { CHARACTERS } from '../config/characters.js';
 import { isInvulnerable } from '../game/game.js';
-import { isRocket, rocketAltitude, effectOf } from '../game/powerups.js';
+import { effectOf } from '../game/powerups.js';
 
 const feet = { x: 0, y: 0, scale: 0 };
 const body = { x: 0, y: 0, scale: 0 };
@@ -109,9 +109,8 @@ function drawPlayer(ctx, cam, game, tuning) {
 export function drawScene(view, game, tuning, debug) {
   const { ctx, width, height } = view.canvas;
   const cam = view.cam;
-  // İrtifa yol yüzeyine göre (0) alınır: inişin sonunda kamera kesintisiz yerine döner.
-  const lift = isRocket(game.power) ? rocketAltitude(game.power, tuning, 0) * tuning.powerups.rocketCameraLift : 0;
-  cam.height = tuning.camera.height + lift;
+  // Kamera bastığı yüzeyi (otobüs/vagon üstü) ve roketi izler; hesap game/camera.js'te.
+  cam.height = tuning.camera.height + game.cameraLift;
   view.backdrops.ensure(game.zoneIndex, game.time, view, view.quality !== 'low', tuning.colors, tuning.defaultSeed);
   view.backdrops.draw(ctx, width, height, game.time);
   drawRoad(ctx, cam, game.distance, tuning);

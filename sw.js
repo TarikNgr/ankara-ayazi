@@ -34,6 +34,7 @@ const PRECACHE = [
   './src/feedback.js',
   './src/game/ad-slots.js',
   './src/game/ads.js',
+  './src/game/camera.js',
   './src/game/collectibles.js',
   './src/game/events.js',
   './src/game/game.js',
